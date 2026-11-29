@@ -527,7 +527,9 @@
       "warning_retake_bags": "سيتم خصم أكياس الطلب من رصيد العميل مرة أخرى.",
       "warning_no_notification": "لن يتم إرسال إشعار للعميل.",
       "confirm": "تأكيد",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "reopen": "إعادة فتح",
+      "reopen_hint": "الطلب منتهي — إعادة فتحه عند حالة سابقة"
     },
     "driver_visibility": {
       "hidden": "يظهر للسائق قبل الموعد بساعة",
