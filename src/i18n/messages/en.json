@@ -527,7 +527,9 @@
       "warning_retake_bags": "The order's bags will be deducted from the client's balance again.",
       "warning_no_notification": "The client won't be notified.",
       "confirm": "Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "reopen": "Reopen",
+      "reopen_hint": "This order is finished — reopen it at an earlier status"
     },
     "driver_visibility": {
       "hidden": "Shown to the driver 1 hour before the pickup",
