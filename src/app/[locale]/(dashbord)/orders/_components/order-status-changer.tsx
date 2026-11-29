@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ChevronDown, Loader2, Undo2, UserCheck } from "lucide-react";
+import { Check, ChevronDown, Loader2, RotateCcw, Undo2, UserCheck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { OrderStatus, OrderType } from "@/shared/lib/types/orders/order";
-import { getNextStatuses } from "@/shared/lib/utils/order-transitions";
+import { getNextStatuses, isTerminalStatus } from "@/shared/lib/utils/order-transitions";
 import { useUpdateOrderStatus } from "@/shared/lib/hooks/orders/use-update-order-status";
 import { useOrder } from "@/shared/lib/hooks/orders/use-order";
 import OrderStatusBadge from "./order-status-badge";
@@ -72,6 +72,8 @@ export default function OrderStatusChanger({
     setConfirmedStatus(currentStatus);
   }
 
+  // completed / cancelled / problem_reported
+  const isFinished = isTerminalStatus(confirmedStatus);
   const flow = order?.statusFlow;
   const sideStatuses = order?.sideStatuses ?? DEFAULT_SIDE_STATUSES;
   // computed locally so it follows the status we just set, before the refetch lands
@@ -180,19 +182,36 @@ export default function OrderStatusChanger({
     <>
       <DropdownMenu dir={dir} open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
-          <button
-            disabled={isPending}
-            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-sm text-gray-600 font-medium transition disabled:opacity-50 max-w-45 truncate"
-          >
-            {isPending ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-            ) : (
-              <>
-                <span className="truncate">{t(confirmedStatus)}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-              </>
-            )}
-          </button>
+          {isFinished ? (
+            // a finished order has no status button as before — only a quiet
+            // "reopen" pill, for the rare case it needs to be opened again
+            <button
+              disabled={isPending}
+              title={tc("reopen_hint")}
+              className="inline-flex items-center gap-1 px-2.5 h-7 rounded-full border border-dashed border-gray-300 bg-transparent text-xs text-gray-400 font-medium transition hover:border-amber-400 hover:text-amber-600 hover:bg-amber-50 disabled:opacity-50"
+            >
+              {isPending ? (
+                <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+              ) : (
+                <RotateCcw className="w-3 h-3 shrink-0" />
+              )}
+              <span>{tc("reopen")}</span>
+            </button>
+          ) : (
+            <button
+              disabled={isPending}
+              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-sm text-gray-600 font-medium transition disabled:opacity-50 max-w-45 truncate"
+            >
+              {isPending ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : (
+                <>
+                  <span className="truncate">{t(confirmedStatus)}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                </>
+              )}
+            </button>
+          )}
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="center" className="min-w-56 max-h-[70vh] overflow-y-auto p-1.5">
