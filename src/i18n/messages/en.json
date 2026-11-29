@@ -503,6 +503,35 @@
         "must_be_future": "The window must end in the future",
         "unknown": "Could not save the pickup time, try again"
       }
+    },
+    "status_changer": {
+      "move_back": "Move back",
+      "move_forward": "Move forward",
+      "reopen_at": "Reopen at",
+      "other": "Other",
+      "current": "Current",
+      "loading": "Loading statuses...",
+      "load_failed": "Couldn't load the order's statuses",
+      "assign_driver": "Assign driver",
+      "sort_first": "Sort first",
+      "success": "Order status updated",
+      "failed": "Couldn't change the order status",
+      "unexpected_error": "Something went wrong",
+      "released_bags": "{count} bags unlinked",
+      "cancel_failed": "Couldn't cancel the order",
+      "cancelled": "Order cancelled",
+      "cancelled_refunded": "Order cancelled and {count} bags returned to the client",
+      "confirm_back_title": "Move back to an earlier status?",
+      "confirm_reopen_title": "Reopen this order?",
+      "warning_release_bags": "The order's bags will be unlinked, and the driver will need to scan them again.",
+      "warning_retake_bags": "The order's bags will be deducted from the client's balance again.",
+      "warning_no_notification": "The client won't be notified.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "driver_visibility": {
+      "hidden": "Shown to the driver 1 hour before the pickup",
+      "appears_at": "Appears at {time}"
     }
   },
   "drivers": {

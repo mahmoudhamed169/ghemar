@@ -23,6 +23,7 @@ import OrderStatusChanger from "./order-status-changer";
 import OrderActions from "./order-actions";
 import { Order } from "@/shared/lib/types/orders/order";
 import OrderSortAction from "./order-sort-action";
+import DriverVisibilityBadge from "./driver-visibility-badge";
 import {
   DeliverySlotText,
   DeliveryStateBadge,
@@ -113,6 +114,11 @@ export default async function OrdersTableBody({ orders, offset }: Props) {
                 <span className="text-[11px] text-gray-400 whitespace-nowrap">
                   {tp(order.pickup.slotChosenBy === "admin" ? "chosen_by_admin" : "chosen_by_client")}
                 </span>
+                <DriverVisibilityBadge
+                  hiddenFromDriver={order.hiddenFromDriver}
+                  slotStart={order.pickup.slotStart}
+                  className="max-w-48"
+                />
               </div>
             ) : order.estimatedPickupTime ? (
               <div className="flex flex-col items-center leading-tight gap-0.5">
