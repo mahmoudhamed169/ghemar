@@ -503,6 +503,35 @@
         "must_be_future": "يجب أن تنتهي الفترة في المستقبل",
         "unknown": "تعذر حفظ موعد الاستلام، حاول مرة أخرى"
       }
+    },
+    "status_changer": {
+      "move_back": "رجوع لحالة سابقة",
+      "move_forward": "تقديم",
+      "reopen_at": "إعادة فتح الطلب عند",
+      "other": "حالات أخرى",
+      "current": "الحالية",
+      "loading": "جاري تحميل الحالات...",
+      "load_failed": "تعذر تحميل حالات الطلب",
+      "assign_driver": "تعيين سائق",
+      "sort_first": "يلزم الفرز أولاً",
+      "success": "تم تغيير حالة الطلب بنجاح",
+      "failed": "فشل تغيير حالة الطلب",
+      "unexpected_error": "حدث خطأ غير متوقع",
+      "released_bags": "تم فك ربط {count} أكياس",
+      "cancel_failed": "فشل إلغاء الطلب",
+      "cancelled": "تم إلغاء الطلب",
+      "cancelled_refunded": "تم الإلغاء وإرجاع {count} كيس للعميل",
+      "confirm_back_title": "الرجوع لحالة سابقة؟",
+      "confirm_reopen_title": "إعادة فتح الطلب؟",
+      "warning_release_bags": "سيتم فك ربط أكياس الطلب، وسيحتاج السائق لمسحها مرة أخرى.",
+      "warning_retake_bags": "سيتم خصم أكياس الطلب من رصيد العميل مرة أخرى.",
+      "warning_no_notification": "لن يتم إرسال إشعار للعميل.",
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    },
+    "driver_visibility": {
+      "hidden": "يظهر للسائق قبل الموعد بساعة",
+      "appears_at": "يظهر في {time}"
     }
   },
   "drivers": {

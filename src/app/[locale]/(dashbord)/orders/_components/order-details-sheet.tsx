@@ -26,6 +26,7 @@ import { formatRiyadhDate, formatRiyadhSlot, formatRiyadhTime } from "@/shared/l
 import { DeliveryStateBadge, SetDeliveryTimeButton } from "./order-delivery-state";
 import OrderSortEdit from "./order-sort-edit";
 import { SetPickupTimeButton } from "./set-pickup-time-dialog";
+import DriverVisibilityBadge from "./driver-visibility-badge";
 
 interface OrderDetailsSheetProps {
   order: Order;
@@ -427,6 +428,11 @@ export default function OrderDetailsSheet({
                     <span className="text-sm font-semibold text-[#000709] break-words">
                       {pickupSlot}
                     </span>
+                    <DriverVisibilityBadge
+                      hiddenFromDriver={order.hiddenFromDriver}
+                      slotStart={order.pickup.slotStart}
+                      className="self-start mt-1"
+                    />
                   </div>
                 </div>
               </div>

@@ -171,6 +171,17 @@ export interface Order {
   hasBagsDifference?: boolean;
   bagsDifferenceCount?: number;
   needsBagsDelivery?: boolean;
+  /**
+   * a pickup the client booked with a time stays hidden from the driver until
+   * 1 hour before its window (pickup.slotStart). The dashboard sees it right away
+   */
+  hiddenFromDriver?: boolean;
+  /** the statuses of this order, in order. Only on GET /api/admin/orders/:id */
+  statusFlow?: OrderStatus[];
+  /** statuses outside the flow (cancelled, problem_reported). Only on the details endpoint */
+  sideStatuses?: OrderStatus[];
+  /** position of the current status in statusFlow; -1 when cancelled / problem_reported */
+  currentIndex?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -186,6 +197,27 @@ export interface OrdersResponse {
   message: string;
   data: Order[];
   pagination: OrdersPagination;
+}
+
+export interface OrderDetailResponse {
+  success: boolean;
+  message?: string;
+  data: { order: Order };
+}
+
+export type StatusChangeDirection = "forward" | "back" | "side";
+
+/** PUT /api/admin/orders/:id/status, as returned by updateOrderStatusAction */
+export interface UpdateOrderStatusResult {
+  success: boolean;
+  /** the server's message (Arabic) — shown as it is */
+  message?: string;
+  status?: OrderStatus;
+  fromStatus?: OrderStatus;
+  direction?: StatusChangeDirection;
+  refundedBags?: number;
+  releasedBags?: number;
+  retakenBags?: number;
 }
 
 export interface OrdersParams {
