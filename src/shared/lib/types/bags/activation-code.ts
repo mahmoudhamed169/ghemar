@@ -24,6 +24,9 @@ export interface ActivationCode {
   updatedAt: string;
   usedAt?: string;
   usedBy?: ActivationCodeUser | null;
+  batchId?: string;
+  printCount?: number;
+  lastPrintedAt?: string;
   __v: number;
 }
 

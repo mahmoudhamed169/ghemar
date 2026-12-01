@@ -1,23 +1,29 @@
 "use client";
 
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import Barcode from "react-barcode";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { markPrintedAction } from "@/shared/lib/actions/bags/manage-codes";
 
 interface BarcodePrintModalProps {
   open: boolean;
   onClose: () => void;
   barcode: string;
+  /** "package" for activation codes */
+  type?: "single" | "package";
 }
 
 export default function BarcodePrintModal({
   open,
   onClose,
   barcode,
+  type = "single",
 }: BarcodePrintModalProps) {
+  const router = useRouter();
   const t = useTranslations("Bags.print");
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -59,6 +65,10 @@ export default function BarcodePrintModal({
       </html>
     `);
     printWindow.document.close();
+
+    markPrintedAction({ type, ids: [barcode] })
+      .then(() => router.refresh())
+      .catch(() => {});
   };
 
   return (

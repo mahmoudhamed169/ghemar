@@ -1,11 +1,11 @@
 import { BagStatus } from "@/shared/lib/types/bags/bag";
 
-const STATUS_CONFIG: Record<
+export const STATUS_CONFIG: Record<
   BagStatus,
   { label: string; labelEn: string; bg: string; text: string }
 > = {
   generated: {
-    label: "منشأ",
+    label: "جديد (غير مستخدم)",
     labelEn: "Generated",
     bg: "bg-blue-50",
     text: "text-blue-600",
@@ -27,6 +27,30 @@ const STATUS_CONFIG: Record<
     labelEn: "At Laundry",
     bg: "bg-teal-50",
     text: "text-teal-600",
+  },
+  ready: {
+    label: "جاهز للتسليم",
+    labelEn: "Ready",
+    bg: "bg-cyan-50",
+    text: "text-cyan-700",
+  },
+  returned: {
+    label: "تم الاستخدام",
+    labelEn: "Used",
+    bg: "bg-gray-100",
+    text: "text-gray-700",
+  },
+  lost: {
+    label: "مفقود",
+    labelEn: "Lost",
+    bg: "bg-red-50",
+    text: "text-red-600",
+  },
+  retired: {
+    label: "خارج الخدمة",
+    labelEn: "Retired",
+    bg: "bg-gray-100",
+    text: "text-gray-500",
   },
   voucher: {
     label: "فاوتشر",

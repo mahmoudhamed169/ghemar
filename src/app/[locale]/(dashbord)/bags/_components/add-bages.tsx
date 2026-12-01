@@ -128,6 +128,9 @@ export default function AddBages() {
         onClose={() => setPrintOpen(false)}
         barcodes={generatedBarcodes}
         type={printType}
+        message={`تم إنشاء ${generatedBarcodes.length} ${
+          printType === "package" ? "كود تفعيل" : "باركود"
+        } بنجاح وتم حفظها في "الدفعات المحفوظة" — تقدر تطبعها الآن أو في أي وقت لاحقاً.`}
       />
 
       <Button

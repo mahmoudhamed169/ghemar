@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { Bag } from "@/shared/lib/types/bags/bag";
 import BagStatusBadge from "./bag-status-badge";
 import BagReplaceButton from "./bag-replace-button";
+import BagDetailsButton from "./bag-details-button";
+import DeleteUnusedButton from "./delete-unused-button";
 import { formatRiyadhDate, formatRiyadhTime } from "@/shared/lib/utils/riyadh-time";
 
 function formatDate(dateStr: string) {
@@ -22,7 +24,7 @@ export default async function BarcodeTableBody({ bags }: BarcodeTableBodyProps) 
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={7} className="text-center py-16 text-gray-400">
+          <TableCell colSpan={9} className="text-center py-16 text-gray-400">
             {t("empty")}
           </TableCell>
         </TableRow>
@@ -34,6 +36,9 @@ export default async function BarcodeTableBody({ bags }: BarcodeTableBodyProps) 
     <TableBody>
       {bags.map((bag) => {
         const { date, time } = formatDate(bag.createdAt);
+        const used = bag.usedAt ? formatDate(bag.usedAt) : null;
+        const printed = bag.lastPrintedAt ? formatDate(bag.lastPrintedAt) : null;
+        const isUnused = bag.status === "generated" && !bag.assignedTo && !bag.usedAt;
         return (
         <TableRow
           key={bag._id}
@@ -91,9 +96,37 @@ export default async function BarcodeTableBody({ bags }: BarcodeTableBodyProps) 
             </div>
           </TableCell>
 
+          {/* Used At */}
+          <TableCell className="text-center">
+            {used ? (
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-sm text-gray-700">{used.date}</span>
+                <span className="text-xs text-gray-400">{used.time}</span>
+              </div>
+            ) : (
+              <span className="text-xs text-gray-400">لم يُستخدم</span>
+            )}
+          </TableCell>
+
+          {/* Printed */}
+          <TableCell className="text-center">
+            {bag.printCount ? (
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-sm text-gray-700">{bag.printCount} مرة</span>
+                {printed && <span className="text-xs text-gray-400">{printed.date}</span>}
+              </div>
+            ) : (
+              <span className="text-xs text-gray-400">لم يُطبع</span>
+            )}
+          </TableCell>
+
           {/* Actions */}
           <TableCell className="text-center">
-            <BagReplaceButton bagId={bag._id} barcode={bag.barcode} />
+            <div className="flex items-center justify-center gap-2">
+              <BagReplaceButton bagId={bag._id} barcode={bag.barcode} />
+              <BagDetailsButton bag={bag} />
+              {isUnused && <DeleteUnusedButton type="single" ids={[bag._id]} compact label="حذف الباركود" />}
+            </div>
           </TableCell>
         </TableRow>
         );

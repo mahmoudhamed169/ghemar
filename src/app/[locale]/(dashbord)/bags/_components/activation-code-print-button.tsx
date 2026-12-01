@@ -30,6 +30,7 @@ export default function ActivationCodePrintButton({
         open={open}
         onClose={() => setOpen(false)}
         barcode={code}
+        type="package"
       />
     </>
   );

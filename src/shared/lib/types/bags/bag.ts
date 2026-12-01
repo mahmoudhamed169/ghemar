@@ -3,6 +3,10 @@ export type BagStatus =
   | "assigned"
   | "in_use"
   | "at_laundry"
+  | "ready"
+  | "returned"
+  | "lost"
+  | "retired"
   | "voucher";
 
 export interface BagLifecycle {
@@ -39,13 +43,17 @@ export interface Bag {
   batchId: string;
   status: BagStatus;
   lifecycle: BagLifecycle[];
-  previousBarcodes: string[];
+  previousBarcodes: { barcode: string; replacedAt: string; reason?: string }[];
   __v: number;
   createdAt: string;
   updatedAt: string;
   assignedTo?: BagAssignedTo;
   currentOrderId?: BagOrder;
   soldVia?: string;
+  /** first time the bag was scanned into an order */
+  usedAt?: string;
+  printCount?: number;
+  lastPrintedAt?: string;
 }
 
 export interface BagsPagination {
