@@ -30,6 +30,7 @@ function BarcodeFiltersContent() {
   const TYPE_OPTIONS = [
     { value: "single",  label: t("single")  },
     { value: "package", label: t("package") },
+    { value: "batches", label: "الدفعات المحفوظة" },
   ];
 
   return (
@@ -40,7 +41,7 @@ function BarcodeFiltersContent() {
           <button
             key={opt.value}
             type="button"
-            onClick={() => updateParams({ type: opt.value })}
+            onClick={() => updateParams({ type: opt.value, batchId: null, packageId: null })}
             className={cn(
               "h-full px-4 text-xs font-medium transition-all whitespace-nowrap",
               idx !== arr.length - 1 && "border-l border-gray-200",

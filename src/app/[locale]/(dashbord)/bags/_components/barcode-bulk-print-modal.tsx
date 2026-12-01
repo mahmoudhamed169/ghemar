@@ -1,17 +1,22 @@
 "use client";
 
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import Barcode from "react-barcode";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Printer, X, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { markPrintedAction } from "@/shared/lib/actions/bags/manage-codes";
 
 interface BarcodeBulkPrintModalProps {
   open: boolean;
   onClose: () => void;
   barcodes: string[];
   type?: "single" | "package";
+  /** text shown in the dialog; defaults to the "codes created" message */
+  message?: string;
+  heading?: string;
 }
 
 export default function BarcodeBulkPrintModal({
@@ -19,7 +24,10 @@ export default function BarcodeBulkPrintModal({
   onClose,
   barcodes,
   type = "single",
+  message,
+  heading,
 }: BarcodeBulkPrintModalProps) {
+  const router = useRouter();
   const t = useTranslations("Bags.print");
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -81,6 +89,11 @@ export default function BarcodeBulkPrintModal({
 </body>
 </html>`);
     win.document.close();
+
+    // keep a record of the print (count + date) on every code
+    markPrintedAction({ type, ids: barcodes })
+      .then(() => router.refresh())
+      .catch(() => {});
     onClose();
   };
 
@@ -113,7 +126,7 @@ export default function BarcodeBulkPrintModal({
           {/* Header */}
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#000709]">
-              {t("readyTitle")}
+              {heading ?? t("readyTitle")}
             </h2>
             <button
               onClick={onClose}
@@ -129,7 +142,7 @@ export default function BarcodeBulkPrintModal({
               <CheckCircle2 className="w-7 h-7 text-green-500" />
             </div>
             <p className="text-center text-sm text-gray-600 leading-relaxed">
-              {t("successMessage", { count: barcodes.length, label })}
+              {message ?? t("successMessage", { count: barcodes.length, label })}
             </p>
           </div>
 

@@ -18,6 +18,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { STATUS_CONFIG } from "./bag-status-badge";
 /* ─── helpers ─── */
 
 function parseLocalDate(iso: string): Date {
@@ -97,7 +98,10 @@ const BAG_STATUSES = [
   "assigned",
   "in_use",
   "at_laundry",
-  "voucher",
+  "ready",
+  "returned",
+  "lost",
+  "retired",
 ] as const;
 
 function BarcodeFilterInner() {
@@ -180,7 +184,7 @@ function BarcodeFilterInner() {
         <SelectContent>
           <SelectItem value="all">{t("statusAll")}</SelectItem>
           {BAG_STATUSES.map((s) => (
-            <SelectItem key={s} value={s}>{t(`tabs.${s === "in_use" ? "inuse" : s === "at_laundry" ? "voucher" : s === "generated" ? "active" : s}`)}</SelectItem>
+            <SelectItem key={s} value={s}>{STATUS_CONFIG[s].label}</SelectItem>
           ))}
         </SelectContent>
       </Select>

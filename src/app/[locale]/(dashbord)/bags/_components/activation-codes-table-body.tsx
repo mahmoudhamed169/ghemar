@@ -1,6 +1,7 @@
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ActivationCode } from "@/shared/lib/types/bags/activation-code";
 import ActivationCodePrintButton from "./activation-code-print-button";
+import DeleteUnusedButton from "./delete-unused-button";
 import { formatRiyadhDate, formatRiyadhTime } from "@/shared/lib/utils/riyadh-time";
 
 function formatDate(dateStr: string) {
@@ -20,7 +21,7 @@ export default function ActivationCodesTableBody({
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={7} className="text-center py-16 text-gray-400">
+          <TableCell colSpan={9} className="text-center py-16 text-gray-400">
             لا توجد أكواد تفعيل
           </TableCell>
         </TableRow>
@@ -32,6 +33,8 @@ export default function ActivationCodesTableBody({
     <TableBody>
       {codes.map((item) => {
         const { date, time } = formatDate(item.createdAt);
+        const used = item.usedAt ? formatDate(item.usedAt) : null;
+        const printed = item.lastPrintedAt ? formatDate(item.lastPrintedAt) : null;
         return (
         <TableRow
           key={item._id}
@@ -85,9 +88,38 @@ export default function ActivationCodesTableBody({
             </div>
           </TableCell>
 
+          {/* Used At */}
+          <TableCell className="text-center">
+            {used ? (
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-sm text-gray-700">{used.date}</span>
+                <span className="text-xs text-gray-400">{used.time}</span>
+              </div>
+            ) : (
+              <span className="text-xs text-gray-400">لم يُستخدم</span>
+            )}
+          </TableCell>
+
+          {/* Printed */}
+          <TableCell className="text-center">
+            {item.printCount ? (
+              <div className="flex flex-col items-center gap-0.5">
+                <span className="text-sm text-gray-700">{item.printCount} مرة</span>
+                {printed && <span className="text-xs text-gray-400">{printed.date}</span>}
+              </div>
+            ) : (
+              <span className="text-xs text-gray-400">لم يُطبع</span>
+            )}
+          </TableCell>
+
           {/* Actions */}
           <TableCell className="text-center">
-            <ActivationCodePrintButton code={item.code} />
+            <div className="flex items-center justify-center gap-2">
+              <ActivationCodePrintButton code={item.code} />
+              {!item.isUsed && (
+                <DeleteUnusedButton type="package" ids={[item._id]} compact label="حذف الكود" />
+              )}
+            </div>
           </TableCell>
         </TableRow>
         );

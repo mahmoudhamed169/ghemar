@@ -26,6 +26,12 @@ export default async function BarcodeTableHeader() {
           {t("createdAt")}
         </TableHead>
         <TableHead className="text-center font-semibold text-[#6A7282]">
+          تاريخ الاستخدام
+        </TableHead>
+        <TableHead className="text-center font-semibold text-[#6A7282]">
+          الطباعة
+        </TableHead>
+        <TableHead className="text-center font-semibold text-[#6A7282]">
           {t("actions")}
         </TableHead>
       </TableRow>

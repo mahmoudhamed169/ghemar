@@ -10,6 +10,8 @@ export default function ActivationCodesTableHeader() {
         <TableHead className="text-center font-semibold text-[#6A7282]">بواسطة</TableHead>
         <TableHead className="text-center font-semibold text-[#6A7282]">العميل</TableHead>
         <TableHead className="text-center font-semibold text-[#6A7282]">تاريخ الإنشاء</TableHead>
+        <TableHead className="text-center font-semibold text-[#6A7282]">تاريخ الاستخدام</TableHead>
+        <TableHead className="text-center font-semibold text-[#6A7282]">الطباعة</TableHead>
         <TableHead className="text-center font-semibold text-[#6A7282]">الإجراءات</TableHead>
       </TableRow>
     </TableHeader>
