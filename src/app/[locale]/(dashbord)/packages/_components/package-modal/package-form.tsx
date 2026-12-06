@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Gift, Info } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +23,10 @@ export interface PackageFormState {
   savingsType: SavingsType;
   freeGift: string;
   freeGiftAr: string;
+  /** subscriptions allowed per client ("" while typing) */
+  maxPurchasesPerUser: string;
+  /** 0 = unlimited */
+  purchasesUnlimited: boolean;
 }
 
 export const EMPTY_PACKAGE_FORM: PackageFormState = {
@@ -36,6 +41,8 @@ export const EMPTY_PACKAGE_FORM: PackageFormState = {
   savingsType: "amount",
   freeGift: "",
   freeGiftAr: "",
+  maxPurchasesPerUser: "1",
+  purchasesUnlimited: true,
 };
 
 export function packageToFormState(pkg: Package): PackageFormState {
@@ -52,6 +59,9 @@ export function packageToFormState(pkg: Package): PackageFormState {
     savingsType: pkg.savingsType ?? "amount",
     freeGift: pkg.freeGift ?? "",
     freeGiftAr: pkg.freeGiftAr ?? "",
+    maxPurchasesPerUser: pkg.maxPurchasesPerUser ? String(pkg.maxPurchasesPerUser) : "1",
+    // missing (older packages) or 0 = unlimited
+    purchasesUnlimited: !pkg.maxPurchasesPerUser,
   };
 }
 
@@ -65,6 +75,13 @@ export function getSavingsError(form: PackageFormState): "invalid" | "overHundre
   return null;
 }
 
+/** the per-client limit must be a whole number ≥ 1 unless it is unlimited */
+export function getPurchaseLimitError(form: PackageFormState): "invalid" | null {
+  if (form.purchasesUnlimited) return null;
+  const value = Number(form.maxPurchasesPerUser.trim());
+  return form.maxPurchasesPerUser.trim() && Number.isInteger(value) && value >= 1 ? null : "invalid";
+}
+
 /** the optional fields as the API expects them, for create and update */
 export function formToExtrasBody(form: PackageFormState): PackageExtrasBody {
   const savings = form.savingsValue.trim();
@@ -76,6 +93,7 @@ export function formToExtrasBody(form: PackageFormState): PackageExtrasBody {
     savingsType: form.savingsType,
     freeGift: form.freeGift.trim(),
     freeGiftAr: form.freeGiftAr.trim(),
+    maxPurchasesPerUser: form.purchasesUnlimited ? 0 : Number(form.maxPurchasesPerUser),
   };
 }
 
@@ -91,6 +109,7 @@ interface PackageFormProps {
 export default function PackageForm({ mode, form, onChange }: PackageFormProps) {
   const t = useTranslations("Packages.modal");
   const savingsError = getSavingsError(form);
+  const limitError = getPurchaseLimitError(form);
 
   return (
     <div className="flex flex-col gap-5">
@@ -145,6 +164,37 @@ export default function PackageForm({ mode, form, onChange }: PackageFormProps) 
               dir="ltr"
             />
           </div>
+        )}
+      </div>
+
+      {/* Subscriptions per client */}
+      <div className="flex flex-col gap-1.5">
+        <Label className={LABEL}>{t("maxPurchasesPerUser")}</Label>
+        <div className="flex items-center gap-3">
+          <Input
+            type="number"
+            min={1}
+            step={1}
+            placeholder="1"
+            value={form.purchasesUnlimited ? "" : form.maxPurchasesPerUser}
+            disabled={form.purchasesUnlimited}
+            onChange={(e) => onChange({ maxPurchasesPerUser: e.target.value })}
+            className={`${FIELD} flex-1`}
+            aria-invalid={!!limitError}
+            dir="ltr"
+          />
+          <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+            <Checkbox
+              checked={form.purchasesUnlimited}
+              onCheckedChange={(v) => onChange({ purchasesUnlimited: v === true })}
+            />
+            {t("unlimited")}
+          </label>
+        </div>
+        {limitError ? (
+          <p className="text-xs text-red-500">{t("maxPurchasesInvalid")}</p>
+        ) : (
+          <p className="text-xs text-gray-400">{t("maxPurchasesHint")}</p>
         )}
       </div>
 

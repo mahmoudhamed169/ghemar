@@ -941,6 +941,7 @@
       "addButton": "Add Package"
     },
     "card": {
+      "purchaseLimit": "Limit: {count} subscriptions per client",
       "month": "month",
       "bagsPerMonth": "bags / month",
       "expressWash": "express wash / month",
@@ -959,6 +960,10 @@
       "currency": "SAR"
     },
     "modal": {
+      "maxPurchasesPerUser": "Subscriptions allowed per client",
+      "unlimited": "Unlimited",
+      "maxPurchasesHint": "Counts app purchases, activation codes and deferred invoices. An admin can go past it with manual activation or a deferred invoice.",
+      "maxPurchasesInvalid": "Enter a whole number of 1 or more, or choose “Unlimited”.",
       "addTitle": "Add New Package",
       "editTitle": "Edit Package",
       "nameAr": "Package Name (Arabic)",
@@ -1034,6 +1039,7 @@
         "status": "Status"
       },
       "methods": {
+        "deferred": "Deferred",
         "gateway": "Online payment",
         "supermarket": "Supermarket code",
         "admin_manual": "Manual activation"

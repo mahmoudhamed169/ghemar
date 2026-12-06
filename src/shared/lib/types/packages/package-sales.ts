@@ -7,7 +7,8 @@ export interface PackageSales {
   subscribers: number;
   /** purchases not expired yet */
   activeSubscriptions: number;
-  byMethod: { gateway: number; supermarket: number; adminManual: number };
+  /** deferred: given now, paid later (missing on older servers) */
+  byMethod: { gateway: number; supermarket: number; adminManual: number; deferred?: number };
   lastSaleAt: string | null;
 }
 
@@ -16,7 +17,7 @@ export interface PackageSalesResponse {
   data: PackageSales[];
 }
 
-export type SubscriptionMethod = "gateway" | "supermarket" | "admin_manual";
+export type SubscriptionMethod = "gateway" | "supermarket" | "admin_manual" | "deferred";
 
 /** One purchase of a package by a client */
 export interface PackageSubscriber {

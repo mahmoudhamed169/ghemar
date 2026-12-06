@@ -19,6 +19,7 @@ import PackageForm, {
   EMPTY_PACKAGE_FORM,
   PackageFormState,
   formToExtrasBody,
+  getPurchaseLimitError,
   getSavingsError,
   packageToFormState,
 } from "./package-form";
@@ -58,7 +59,7 @@ export default function PackageModal({
     setForm((prev) => ({ ...prev, ...patch }));
 
   const hasBaseFields = !!(form.name.trim() && form.nameAr.trim() && form.price);
-  const hasValidExtras = getSavingsError(form) === null;
+  const hasValidExtras = getSavingsError(form) === null && getPurchaseLimitError(form) === null;
 
   const isAddValid = hasBaseFields && !!form.bagCount && hasValidExtras;
   const isEditValid = hasBaseFields && hasValidExtras;
