@@ -3,7 +3,10 @@ import { parseOrdersSearchParams } from "@/shared/lib/utils/parse-orders-search-
 import { getOrders } from "@/shared/lib/services/orders/get-orders";
 import OrdersTable from "@/app/[locale]/(dashbord)/orders/_components/orders-table";
 import OrdersFilters from "@/app/[locale]/(dashbord)/orders/_components/orders-filter";
-import OrdersStatusFilter from "@/app/[locale]/(dashbord)/orders/_components/orders-status-filter";
+import { Suspense } from "react";
+import OrdersStageFilter from "@/app/[locale]/(dashbord)/orders/_components/orders-stage-filter";
+import OrdersStageCounts from "@/app/[locale]/(dashbord)/orders/_components/orders-stage-counts";
+import { stageOfStatus } from "@/shared/lib/utils/order-stages";
 import OrdersLiveRefresher from "@/app/[locale]/(dashbord)/orders/_components/orders-live-refresher";
 import AutoRefresh from "@/shared/components/auto-refresh";
 
@@ -22,7 +25,7 @@ export default async function DriverOrdersPage({ params, searchParams }: Props) 
   const { id: driverId } = await params;
   const resolved = await searchParams;
   const t = await getTranslations("drivers.actions");
-  const { currentPage, currentSearch, currentStatus, currentIsExpressWash } =
+  const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash } =
     parseOrdersSearchParams(resolved);
 
   const { data: orders, pagination } = await getOrders({
@@ -48,8 +51,21 @@ export default async function DriverOrdersPage({ params, searchParams }: Props) 
       </div>
       <OrdersLiveRefresher />
       <OrdersFilters />
-      <OrdersStatusFilter variant="unified" />
-      <OrdersTable orders={orders} page={currentPage} pageSize={pageSize} totalPages={totalPages} />
+      <Suspense
+        key={JSON.stringify([currentSearch, currentIsExpressWash])}
+        fallback={<OrdersStageFilter />}
+      >
+        <OrdersStageCounts search={currentSearch} isExpressWash={currentIsExpressWash} driverId={driverId} />
+      </Suspense>
+      <OrdersTable
+        orders={orders}
+        page={currentPage}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        groupByDeliveryDay={
+          (currentStage ?? stageOfStatus(typeof currentStatus === "string" ? currentStatus : undefined)) === "return"
+        }
+      />
     </main>
   );
 }

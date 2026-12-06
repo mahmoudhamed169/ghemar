@@ -224,7 +224,8 @@ export interface OrdersParams {
   page?: number;
   limit?: number;
   search?: string;
-  status?: OrderStatus;
+  /** one status, or several (sent comma-separated) */
+  status?: OrderStatus | OrderStatus[];
   isExpressWash?: boolean;
   dateFrom?: string;
   dateTo?: string;

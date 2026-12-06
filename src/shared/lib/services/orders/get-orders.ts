@@ -26,7 +26,7 @@ export const getOrders = cache(async function getOrders({
     page: String(page),
     limit: String(limit),
     ...(search && { search }),
-    ...(status && { status }),
+    ...(status && status.length > 0 && { status: Array.isArray(status) ? status.join(",") : status }),
     ...(isExpressWash !== undefined && {
       isExpressWash: String(isExpressWash),
     }),
