@@ -11,14 +11,18 @@ export function useGeneratePackageBarcodes() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: GeneratePackageBarcodesBody) =>
-      generatePackageBarcodesAction(body),
+    mutationFn: async (body: GeneratePackageBarcodesBody) => {
+      const res = await generatePackageBarcodesAction(body);
+      if (!res.success) throw new Error(res.message);
+      return res;
+    },
     onSuccess: () => {
       toast.success("تم إنشاء أكواد التفعيل بنجاح");
       queryClient.invalidateQueries({ queryKey: ["activation-codes"] });
     },
-    onError: () => {
-      toast.error("حدث خطأ أثناء إنشاء أكواد التفعيل");
+    // the server's message is already in Arabic and meant for the admin
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : "حدث خطأ أثناء إنشاء أكواد التفعيل");
     },
   });
 }

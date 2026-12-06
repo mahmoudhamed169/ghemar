@@ -8,8 +8,13 @@ import { revalidatePath, revalidateTag } from "next/cache";
 // ─── Package (activation codes) ───────────────────────────────────────────────
 
 export interface GeneratePackageBarcodesBody {
-  packageId: string;
   count: number;
+  /** at least one; with several, the client picks one when activating */
+  packageIds: string[];
+  /** total uses by all clients, 0 = unlimited (server default 1) */
+  maxUses?: number;
+  /** uses per client, 0 = unlimited (server default 1) */
+  maxUsesPerUser?: number;
 }
 
 export interface GeneratedActivationCode {
@@ -20,7 +25,7 @@ export interface GeneratedActivationCode {
 export interface GeneratePackageBarcodesResponse {
   success: boolean;
   message: string;
-  data: GeneratedActivationCode[];
+  data?: { batchId: string; count: number; codes: string[]; details?: GeneratedActivationCode[] };
 }
 
 export async function generatePackageBarcodesAction(
@@ -41,12 +46,19 @@ export async function generatePackageBarcodesAction(
     },
   );
 
-  if (!res.ok)
-    throw new Error(`Failed to generate activation codes: ${res.status}`);
+  // Errors come back as 400 with an Arabic `message` meant for the admin.
+  // Returned (not thrown): Next.js hides thrown messages of server actions in production.
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    return {
+      success: false,
+      message: json?.message || `Failed to generate activation codes: ${res.status}`,
+    };
+  }
 
   revalidateTag("activation-codes", {});
   revalidatePath("/[locale]/bags", "page");
-  return res.json();
+  return json;
 }
 
 // ─── Single bags ──────────────────────────────────────────────────────────────

@@ -6,13 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import {
   Barcode,
@@ -22,12 +15,17 @@ import {
   Package,
   Tag,
 } from "lucide-react";
-import { usePackages } from "@/shared/lib/hooks/packages/use-packages";
+import { useTranslations } from "next-intl";
 import {
   useGeneratePackageBarcodes,
   useGenerateSingleBags,
 } from "@/shared/lib/hooks/bags/use-generate-barcodes";
 import BarcodeBulkPrintModal from "./barcode-bulk-print-modal";
+import CodeRulesFields, {
+  DEFAULT_RULES_FORM,
+  RulesForm,
+  validateRulesForm,
+} from "./code-rules-fields";
 
 type BarcodeType = "single" | "package";
 
@@ -73,13 +71,12 @@ export default function AddBages() {
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(3);
   const [barcodeType, setBarcodeType] = useState<BarcodeType>("single");
-  const [selectedPackage, setSelectedPackage] = useState("");
+  const [rulesForm, setRulesForm] = useState<RulesForm>(DEFAULT_RULES_FORM);
+  const [rulesError, setRulesError] = useState<string | null>(null);
+  const tRules = useTranslations("Bags.rules");
   const [generatedBarcodes, setGeneratedBarcodes] = useState<string[]>([]);
   const [printType, setPrintType] = useState<BarcodeType>("single");
   const [printOpen, setPrintOpen] = useState(false);
-
-  const { data: packagesData, isLoading: packagesLoading } = usePackages();
-  const packages = packagesData?.data ?? [];
 
   const { mutateAsync: generatePackage, isPending: pendingPackage } =
     useGeneratePackageBarcodes();
@@ -91,7 +88,7 @@ export default function AddBages() {
   const canSubmit =
     !isPending &&
     count >= 1 &&
-    (barcodeType === "single" || selectedPackage !== "");
+    (barcodeType === "single" || rulesForm.packageIds.length > 0);
 
   const handleCreate = async () => {
     if (!canSubmit) return;
@@ -100,7 +97,14 @@ export default function AddBages() {
 
     try {
       if (barcodeType === "package") {
-        const res = await generatePackage({ packageId: selectedPackage, count });
+        // same checks as the server; the server's message is still shown if it refuses
+        const checked = validateRulesForm(rulesForm, tRules);
+        if (checked.error !== null) {
+          setRulesError(checked.error);
+          return;
+        }
+        setRulesError(null);
+        const res = await generatePackage({ count, ...checked.rules });
         console.log("=== [AddBages] package raw response ===", res);
         codes = extractCodes(res, "package");
       } else {
@@ -111,6 +115,9 @@ export default function AddBages() {
       console.log("[AddBages] extracted codes:", codes.length, codes);
     } catch (err) {
       console.error("[AddBages] handleCreate error:", err);
+      if (barcodeType === "package" && err instanceof Error && err.message) {
+        setRulesError(err.message);
+      }
       return;
     }
 
@@ -254,32 +261,22 @@ export default function AddBages() {
               </div>
             </div>
 
-            {/* اختيار الباكيج */}
+            {/* الباقات وعدد مرات الاستخدام */}
             {barcodeType === "package" && (
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-[12px] sm:text-[13px] font-medium text-muted-foreground text-right">
-                  اختر الباكيج
-                </Label>
-                <Select
-                  value={selectedPackage}
-                  onValueChange={setSelectedPackage}
-                  disabled={packagesLoading}
-                >
-                  <SelectTrigger className="text-right h-10 sm:h-10.5 bg-muted/50 border-border/60 text-sm">
-                    <SelectValue
-                      placeholder={
-                        packagesLoading ? "جاري التحميل..." : "-- اختر باكيج --"
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {packages.map((pkg) => (
-                      <SelectItem key={pkg._id} value={pkg._id}>
-                        {pkg.nameAr}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="flex flex-col gap-3">
+                <CodeRulesFields
+                  value={rulesForm}
+                  onChange={(next) => {
+                    setRulesForm(next);
+                    setRulesError(null);
+                  }}
+                  disabled={isPending}
+                />
+                {rulesError && (
+                  <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    {rulesError}
+                  </p>
+                )}
               </div>
             )}
 
