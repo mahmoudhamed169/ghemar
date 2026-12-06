@@ -12,6 +12,7 @@ interface SearchParams {
   status?: string;
   from?: string;
   to?: string;
+  paymentStatus?: string;
 }
 
 interface ReportsTableProps {
@@ -33,6 +34,10 @@ export default async function ReportsTable({ searchParams }: ReportsTableProps) 
     status,
     fromDate: searchParams?.from || undefined,
     toDate: searchParams?.to || undefined,
+    paymentStatus:
+      searchParams?.paymentStatus === "paid" || searchParams?.paymentStatus === "unpaid"
+        ? searchParams.paymentStatus
+        : undefined,
   };
 
   const { data: invoices, pagination } = await getInvoices(params);

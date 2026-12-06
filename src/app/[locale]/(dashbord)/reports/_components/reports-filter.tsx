@@ -30,6 +30,7 @@ import {
   formatAmount,
   formatInvoiceDate,
   getInvoiceOrderNumber,
+  getPaymentMethodLabel,
   getInvoicePackageName,
   mapInvoiceToInvoiceData,
   roundAmount,
@@ -61,6 +62,8 @@ async function fetchAllInvoices(searchParams: URLSearchParams): Promise<Invoice[
   if (status && status !== "all") params.set("status", status);
   if (from) params.set("from", from);
   if (to) params.set("to", to);
+  const paymentStatus = searchParams.get("paymentStatus");
+  if (paymentStatus === "paid" || paymentStatus === "unpaid") params.set("paymentStatus", paymentStatus);
 
   const res = await clientFetch(`/api/invoices/export?${params.toString()}`);
   if (!res.ok) throw new Error("Failed to fetch invoices");
@@ -115,7 +118,9 @@ function buildInvoiceHtml(invoice: ReturnType<typeof mapInvoiceToInvoiceData>, i
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;">
         <span style="font-size:10px;color:#0C6175;font-weight:600;">حالة الفاتورة</span>
-        <span style="font-size:12px;font-weight:600;color:#065f46;background:#d1fae5;padding:2px 14px;border-radius:20px;">✓ مدفوعة</span>
+        ${invoice.unpaid
+          ? '<span style="font-size:12px;font-weight:600;color:#92400e;background:#fef3c7;padding:2px 14px;border-radius:20px;">⏳ غير مدفوعة</span>'
+          : '<span style="font-size:12px;font-weight:600;color:#065f46;background:#d1fae5;padding:2px 14px;border-radius:20px;">✓ مدفوعة</span>'}
       </div>
       <div style="display:flex;flex-direction:column;gap:3px;">
         <span style="font-size:10px;color:#0C6175;font-weight:600;">رقم الطلب</span>
@@ -160,7 +165,7 @@ function buildInvoiceHtml(invoice: ReturnType<typeof mapInvoiceToInvoiceData>, i
           <div style="font-size:11px;color:#4a7a85;margin-top:2px;">غمار — خدمات الغسيل المنزلي</div>
         </div>
         <div style="width:52px;height:52px;border-radius:50%;border:2px dashed #0C6175;display:flex;align-items:center;justify-content:center;">
-          <span style="font-size:9px;color:#0C6175;font-weight:700;text-align:center;line-height:1.4;">مدفوع<br/>بالكامل</span>
+          <span style="font-size:9px;color:#0C6175;font-weight:700;text-align:center;line-height:1.4;">${invoice.unpaid ? "آجل<br/>غير مدفوع" : "مدفوع<br/>بالكامل"}</span>
         </div>
       </div>
     </div>
@@ -211,8 +216,9 @@ function exportToExcel(invoices: Invoice[]) {
     "المبلغ": roundAmount(inv.amount),
     "العملة": inv.currency,
     "الخصم": roundAmount(inv.discountAmount),
-    "الحالة": inv.status,
-    "طريقة الدفع": inv.gateway ?? inv.method ?? "-",
+    "الحالة": inv.deferred ? (inv.deferred.status === "unpaid" ? "غير مدفوعة" : "مدفوعة") : inv.status,
+    "طريقة الدفع": getPaymentMethodLabel(inv, "ar"),
+    "تاريخ الاستحقاق": inv.deferred?.dueDate ? formatInvoiceDate(inv.deferred.dueDate, "ar") : "",
   }));
 
   const ws = XLSX.utils.json_to_sheet(rows);
@@ -283,6 +289,7 @@ function ReportsFiltersContent() {
     : undefined;
   const search = searchParams.get("search") ?? "";
   const status = searchParams.get("status") ?? "all";
+  const paymentStatus = searchParams.get("paymentStatus") ?? "all";
 
   const [fromOpen, setFromOpen] = useState(false);
   const [toOpen, setToOpen] = useState(false);
@@ -349,6 +356,18 @@ function ReportsFiltersContent() {
         <NativeSelectOption value="all">{t("all")}</NativeSelectOption>
         <NativeSelectOption value="completed">{t("completed")}</NativeSelectOption>
         <NativeSelectOption value="pending">{t("pending")}</NativeSelectOption>
+      </NativeSelect>
+
+      <NativeSelect
+        value={paymentStatus}
+        onChange={(e) => updateParams({ paymentStatus: e.target.value })}
+        className="w-full lg:w-48 bg-white"
+        aria-label={t("paymentStatus")}
+        title={t("paymentStatus")}
+      >
+        <NativeSelectOption value="all">{t("paymentAll")}</NativeSelectOption>
+        <NativeSelectOption value="unpaid">{t("paymentUnpaid")}</NativeSelectOption>
+        <NativeSelectOption value="paid">{t("paymentPaid")}</NativeSelectOption>
       </NativeSelect>
 
       <div className="flex min-h-12 items-center gap-3 border border-gray-200 rounded-lg bg-white px-4 overflow-x-auto">

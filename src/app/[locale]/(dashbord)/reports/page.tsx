@@ -11,6 +11,7 @@ interface PageProps {
     status?: string;
     from?: string;
     to?: string;
+    paymentStatus?: string;
   }>;
 }
 

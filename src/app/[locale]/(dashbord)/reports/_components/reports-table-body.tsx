@@ -1,7 +1,10 @@
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { Invoice } from "@/shared/lib/types/reports/invoice";
+import { Invoice, isUnpaidDeferred } from "@/shared/lib/types/reports/invoice";
+import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
+import DeferredStatusBadge from "./deferred/deferred-status-badge";
+import DeferredRowActions from "./deferred/deferred-row-actions";
 import OrderStatusBadge from "./order-status-badge";
 import { InvoiceModalTrigger } from "./invoice-modal";
 import {
@@ -9,6 +12,7 @@ import {
   formatInvoiceDate,
   getInvoiceOrderNumber,
   getInvoicePackageName,
+  isOverdueDeferred,
   mapInvoiceToInvoiceData,
 } from "./invoice-modal/invoice-data";
 
@@ -25,6 +29,7 @@ export default async function ReportsTableBody({
 }: ReportsTableBodyProps) {
   const locale = await getLocale();
   const t = await getTranslations("Reports");
+  const td = await getTranslations("Reports.deferred");
 
   if (!invoices.length) {
     return (
@@ -40,7 +45,12 @@ export default async function ReportsTableBody({
 
   return (
     <TableBody>
-      {invoices.map((invoice, index) => (
+      {invoices.map((invoice, index) => {
+        const isDeferred = invoice.method === "deferred" && !!invoice.deferred;
+        const unpaid = isUnpaidDeferred(invoice);
+        const dueDate = invoice.deferred?.dueDate;
+        const overdue = isOverdueDeferred(invoice);
+        return (
         <TableRow
           key={invoice._id}
           className="hover:bg-gray-50 h-20 text-[#000709] border-b border-gray-100"
@@ -70,16 +80,43 @@ export default async function ReportsTableBody({
             {formatAmount(invoice.discountAmount)} {invoice.currency}
           </TableCell>
           <TableCell className="text-center">
-            <OrderStatusBadge status={invoice.status} />
+            {isDeferred ? (
+              // a deferred invoice is "completed" (package given): its payment is deferred.status
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-[11px] font-medium text-gray-500">{td("method")}</span>
+                <DeferredStatusBadge status={invoice.deferred!.status} paidVia={invoice.deferred!.paidVia} />
+                {dueDate && (
+                  <span className={`text-[11px] whitespace-nowrap ${overdue ? "text-red-600 font-medium" : "text-gray-400"}`}>
+                    {td("due", { date: formatRiyadhDate(dueDate, locale === "ar" ? "ar-SA" : "en-GB") ?? "" })}
+                    {overdue && ` · ${td("overdue")}`}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <OrderStatusBadge status={invoice.status} />
+            )}
           </TableCell>
           <TableCell className="text-center">
-            <InvoiceModalTrigger
-              invoiceId={invoice._id}
-              invoice={mapInvoiceToInvoiceData(invoice, locale)}
-            />
+            <div className="flex items-center justify-center gap-1">
+              {unpaid && invoice.paymentLink && (
+                <DeferredRowActions
+                  invoiceId={invoice._id}
+                  paymentLink={invoice.paymentLink}
+                  clientName={invoice.user?.name}
+                  clientPhone={invoice.user?.phone}
+                  packageName={getInvoicePackageName(invoice, "ar")}
+                  amount={invoice.amount}
+                />
+              )}
+              <InvoiceModalTrigger
+                invoiceId={invoice._id}
+                invoice={mapInvoiceToInvoiceData(invoice, locale)}
+              />
+            </div>
           </TableCell>
         </TableRow>
-      ))}
+        );
+      })}
     </TableBody>
   );
 }

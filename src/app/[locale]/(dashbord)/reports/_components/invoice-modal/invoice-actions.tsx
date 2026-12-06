@@ -95,6 +95,7 @@ export default function InvoiceActions({
       padding: 2px 14px; border-radius: 20px;
       font-size: 12px; font-weight: 600;
     }
+    .badge-unpaid { background: #fef3c7; color: #92400e; }
 
     /* ── Body ── */
     .body { padding: 24px 32px 28px; }
@@ -202,7 +203,7 @@ export default function InvoiceActions({
     </div>
     <div class="meta-item center">
       <span class="meta-label">حالة الفاتورة</span>
-      <span class="badge-paid">✓ مدفوعة</span>
+      ${invoice.unpaid ? '<span class="badge-paid badge-unpaid">⏳ غير مدفوعة</span>' : '<span class="badge-paid">✓ مدفوعة</span>'}
     </div>
     <div class="meta-item end">
       <span class="meta-label">رقم الطلب</span>
@@ -251,7 +252,7 @@ export default function InvoiceActions({
         <div class="footer-name">شكراً لتعاملكم معنا</div>
         <div class="footer-sub">غمار — خدمات الغسيل المنزلي</div>
       </div>
-      <div class="stamp"><span>مدفوع<br/>بالكامل</span></div>
+      <div class="stamp"><span>${invoice.unpaid ? "آجل<br/>غير مدفوع" : "مدفوع<br/>بالكامل"}</span></div>
     </div>
 
   </div>

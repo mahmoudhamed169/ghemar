@@ -116,10 +116,10 @@ export default function InvoicePrintLayout({
           { label: "تاريخ الإصدار", value: invoice.date },
           {
             label: "حالة الفاتورة",
-            value: "✓ مدفوعة",
+            value: invoice.unpaid ? "⏳ غير مدفوعة" : "✓ مدفوعة",
             valueStyle: {
-              background: "#d1fae5",
-              color: "#065f46",
+              background: invoice.unpaid ? "#fef3c7" : "#d1fae5",
+              color: invoice.unpaid ? "#92400e" : "#065f46",
               padding: "2px 14px",
               borderRadius: 20,
               fontSize: 12,
@@ -341,9 +341,9 @@ export default function InvoicePrintLayout({
                 lineHeight: 1.4,
               }}
             >
-              مدفوع
+              {invoice.unpaid ? "آجل" : "مدفوع"}
               <br />
-              بالكامل
+              {invoice.unpaid ? "غير مدفوع" : "بالكامل"}
             </span>
           </div>
         </div>

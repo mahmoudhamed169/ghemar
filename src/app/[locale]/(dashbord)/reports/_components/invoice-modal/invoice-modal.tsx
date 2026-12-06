@@ -8,6 +8,7 @@ import InvoiceInfoGrid from "./invoice-info-grid";
 import InvoiceAmounts from "./invoice-amounts";
 import InvoiceActions from "./invoice-actions";
 import InvoicePrintLayout from "./invoice-print-layout";
+import InvoiceDeferredDetails from "./invoice-deferred-details";
 
 export interface InvoiceData {
   invoiceId: string;
@@ -22,6 +23,22 @@ export interface InvoiceData {
   status?: string;
   currency?: string;
   packageName?: string;
+  /** a deferred invoice whose money has not come in yet */
+  unpaid?: boolean;
+  deferred?: InvoiceDeferredData;
+}
+
+export interface InvoiceDeferredData {
+  status: "unpaid" | "paid";
+  dueDate?: string;
+  /** unpaid and past the due date */
+  overdue?: boolean;
+  note?: string;
+  paidAt?: string;
+  paidVia?: "link" | "manual";
+  paidNote?: string;
+  paymentLink: string | null;
+  clientPhone?: string;
 }
 
 interface InvoiceModalProps {
@@ -57,6 +74,7 @@ export default function InvoiceModal({
           driverName={invoice.driverName}
           date={invoice.date}
         />
+        {invoice.deferred && <InvoiceDeferredDetails invoice={invoice} />}
         <InvoiceAmounts
           baseAmount={invoice.baseAmount}
           discount={invoice.discount}
