@@ -76,6 +76,18 @@ export interface InvoiceStats {
   invoicesThisMonth: number;
   paidInvoices: number;
   unpaidInvoices: number;
+  /** only when a date range was sent */
+  period?: InvoicePeriodStats;
+}
+
+export interface InvoicePeriodStats {
+  fromDate: string | null;
+  toDate: string | null;
+  /** revenue of the paid invoices in the period */
+  revenue: number;
+  paidInvoices: number;
+  /** all invoices in the period, paid or not */
+  invoices: number;
 }
 
 export interface InvoiceStatsResponse {

@@ -2,10 +2,18 @@ import { getTranslations } from "next-intl/server";
 import { Package as PackageIcon } from "lucide-react";
 import PackageCard from "./package-card";
 import { getPackages } from "@/shared/lib/services/packages/get-packages";
+import { getPackageSales } from "@/shared/lib/services/packages/get-package-sales";
+import { PackageSales } from "@/shared/lib/types/packages/package-sales";
 
 export default async function PackagesList() {
   const t = await getTranslations("Packages");
-  const { data: packages } = await getPackages();
+  const [{ data: packages }, salesByPackage] = await Promise.all([
+    getPackages(),
+    // sales are extra info: the list still shows if they fail to load
+    getPackageSales()
+      .then(({ data }) => new Map(data.map((s) => [String(s.packageId), s])))
+      .catch(() => null as Map<string, PackageSales> | null),
+  ]);
 
   if (!packages?.length) {
     return (
@@ -21,7 +29,11 @@ export default async function PackagesList() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
       {packages.map((pkg) => (
-        <PackageCard key={pkg._id} pkg={pkg} />
+        <PackageCard
+          key={pkg._id}
+          pkg={pkg}
+          sales={salesByPackage ? salesByPackage.get(pkg._id) ?? null : undefined}
+        />
       ))}
     </div>
   );

@@ -11,6 +11,7 @@ import {
   Loader2,
   Printer,
   Search,
+  X,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 
@@ -370,6 +371,17 @@ function ReportsFiltersContent() {
           onOpenChange={setToOpen}
           onSelect={(d) => updateParams({ to: toIso(d) })}
         />
+        {(from || to) && (
+          <button
+            type="button"
+            onClick={() => updateParams({ from: null, to: null })}
+            className="flex items-center gap-1 text-xs text-gray-500 hover:text-red-500 whitespace-nowrap transition-colors"
+            title={t("clearDates")}
+          >
+            <X size={13} />
+            {t("clearDates")}
+          </button>
+        )}
       </div>
 
       <Button

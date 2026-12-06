@@ -1,15 +1,20 @@
-import { Gift, SaudiRiyalIcon, ShoppingBag, Star, Tag } from "lucide-react";
+import { Gift, SaudiRiyalIcon, ShoppingBag, Star, Tag, Users } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import PackageCardActions from "./package-card-actions";
 import { Package } from "@/shared/lib/types/packages/package";
+import { PackageSales } from "@/shared/lib/types/packages/package-sales";
 
 interface PackageCardProps {
   pkg: Package;
+  /** null: never sold; undefined: sales could not be loaded */
+  sales?: PackageSales | null;
 }
 
-export default async function PackageCard({ pkg }: PackageCardProps) {
+export default async function PackageCard({ pkg, sales }: PackageCardProps) {
   const t = await getTranslations("Packages.card");
+  const ts = await getTranslations("Packages.sales");
   const locale = await getLocale();
   const isAr = locale === "ar";
   const numberLocale = isAr ? "ar-SA" : "en-US";
@@ -99,6 +104,48 @@ export default async function PackageCard({ pkg }: PackageCardProps) {
           </div>
         )}
       </div>
+
+      {/* Sales */}
+      {sales !== undefined && (
+        <div className="rounded-xl bg-[#0C6175]/5 border border-[#0C6175]/10 p-3 flex flex-col gap-2">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="flex flex-col">
+              <span className="text-base sm:text-lg font-bold text-[#000709] tabular-nums">
+                {(sales?.salesCount ?? 0).toLocaleString(numberLocale)}
+              </span>
+              <span className="text-[11px] text-gray-500">{ts("sales")}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-base sm:text-lg font-bold text-[#000709] tabular-nums">
+                {(sales?.revenue ?? 0).toLocaleString(numberLocale, { maximumFractionDigits: 2 })}
+              </span>
+              <span className="text-[11px] text-gray-500">{ts("revenue")}</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-base sm:text-lg font-bold text-[#000709] tabular-nums">
+                {(sales?.activeSubscriptions ?? 0).toLocaleString(numberLocale)}
+              </span>
+              <span className="text-[11px] text-gray-500">{ts("active")}</span>
+            </div>
+          </div>
+          {sales && (sales.byMethod.supermarket > 0 || sales.byMethod.adminManual > 0) && (
+            <p className="text-[11px] text-gray-500 text-center">
+              {ts("byMethod", {
+                gateway: sales.byMethod.gateway,
+                supermarket: sales.byMethod.supermarket,
+                manual: sales.byMethod.adminManual,
+              })}
+            </p>
+          )}
+          <Link
+            href={`/packages/${pkg._id}`}
+            className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-[#0C6175] hover:underline"
+          >
+            <Users className="w-4 h-4" />
+            {ts("viewSubscribers", { count: sales?.subscribers ?? 0 })}
+          </Link>
+        </div>
+      )}
 
       <PackageCardActions pkg={pkg} />
     </div>

@@ -1034,6 +1034,39 @@
       "editError": "حدث خطأ أثناء تعديل الباقة",
       "deleteSuccess": "تم حذف الباقة بنجاح",
       "deleteError": "حدث خطأ أثناء حذف الباقة"
+    },
+    "sales": {
+      "sales": "عدد المبيعات",
+      "revenue": "الإيرادات (ر.س)",
+      "active": "اشتراك نشط",
+      "byMethod": "دفع إلكتروني {gateway} · سوبرماركت {supermarket} · يدوي {manual}",
+      "viewSubscribers": "عرض المشتركين ({count})"
+    },
+    "subscribers": {
+      "title": "مشتركين باقة {name}",
+      "back": "الرجوع للباقات",
+      "summary": "{count} عملية شراء",
+      "searchPlaceholder": "بحث بالاسم أو الهاتف أو كود العميل",
+      "statusAll": "كل الاشتراكات",
+      "statusActive": "نشط",
+      "statusExpired": "منتهي",
+      "empty": "لا يوجد مشتركين",
+      "notFound": "الباقة غير موجودة",
+      "headers": {
+        "client": "العميل",
+        "purchasedAt": "تاريخ الاشتراك",
+        "expiresAt": "ينتهي في",
+        "method": "طريقة الدفع",
+        "amount": "المبلغ",
+        "usedBags": "الأكياس المستخدمة",
+        "status": "الحالة"
+      },
+      "methods": {
+        "gateway": "دفع إلكتروني",
+        "supermarket": "كود سوبرماركت",
+        "admin_manual": "تفعيل يدوي"
+      },
+      "by": "بواسطة {name}"
     }
   },
   "Reports": {
@@ -1043,7 +1076,13 @@
       "invoicesThisMonth": "عدد الفواتير هذا الشهر",
       "paidInvoices": "الفواتير المدفوعة",
       "unpaidInvoices": "الفواتير غير المدفوعة",
-      "currency": "ر.س"
+      "currency": "ر.س",
+      "sinceStart": "من البداية حتى الآن",
+      "periodRevenue": "إيرادات الفترة المحددة",
+      "periodInvoices": "{paid} مدفوعة من {total} فاتورة",
+      "from": "من",
+      "to": "إلى",
+      "today": "اليوم"
     },
     "filters": {
       "search": "ابحث في الفواتير",
@@ -1054,7 +1093,8 @@
       "completed": "مدفوعة",
       "pending": "قيد الانتظار",
       "print": "طباعة الفواتير",
-      "export_excel": "تصدير Excel"
+      "export_excel": "تصدير Excel",
+      "clearDates": "مسح التاريخ"
     },
     "table": {
       "empty": "لا توجد فواتير",

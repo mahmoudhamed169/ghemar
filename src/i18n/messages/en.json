@@ -979,6 +979,39 @@
       "editError": "Something went wrong while updating the package",
       "deleteSuccess": "Package deleted successfully",
       "deleteError": "Something went wrong while deleting the package"
+    },
+    "sales": {
+      "sales": "Sales",
+      "revenue": "Revenue (SAR)",
+      "active": "Active",
+      "byMethod": "Online {gateway} · Supermarket {supermarket} · Manual {manual}",
+      "viewSubscribers": "View subscribers ({count})"
+    },
+    "subscribers": {
+      "title": "{name} subscribers",
+      "back": "Back to packages",
+      "summary": "{count} purchases",
+      "searchPlaceholder": "Search by name, phone or client code",
+      "statusAll": "All subscriptions",
+      "statusActive": "Active",
+      "statusExpired": "Expired",
+      "empty": "No subscribers",
+      "notFound": "Package not found",
+      "headers": {
+        "client": "Client",
+        "purchasedAt": "Subscribed on",
+        "expiresAt": "Expires on",
+        "method": "Payment method",
+        "amount": "Amount",
+        "usedBags": "Bags used",
+        "status": "Status"
+      },
+      "methods": {
+        "gateway": "Online payment",
+        "supermarket": "Supermarket code",
+        "admin_manual": "Manual activation"
+      },
+      "by": "by {name}"
     }
   },
   "Reports": {
@@ -988,7 +1021,13 @@
       "invoicesThisMonth": "Invoices This Month",
       "paidInvoices": "Paid Invoices",
       "unpaidInvoices": "Unpaid Invoices",
-      "currency": "SAR"
+      "currency": "SAR",
+      "sinceStart": "From the start until now",
+      "periodRevenue": "Revenue for the selected period",
+      "periodInvoices": "{paid} paid of {total} invoices",
+      "from": "from",
+      "to": "to",
+      "today": "today"
     },
     "filters": {
       "search": "Search invoices",
@@ -999,7 +1038,8 @@
       "completed": "Paid",
       "pending": "Pending",
       "print": "Print Invoices",
-      "export_excel": "Export Excel"
+      "export_excel": "Export Excel",
+      "clearDates": "Clear dates"
     },
     "table": {
       "empty": "No invoices found",
