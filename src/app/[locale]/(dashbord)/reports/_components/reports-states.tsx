@@ -1,39 +1,79 @@
 import { unstable_rethrow } from "next/navigation";
-import { CheckCircle, DollarSign, FileText, XCircle } from "lucide-react";
+import { CalendarRange, CheckCircle, DollarSign, FileText, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getInvoiceStats } from "@/shared/lib/services/reports/get-invoice-stats";
 import StatCard from "@/shared/components/stats/stat-card";
 import StatsRow from "@/shared/components/stats/stats-row";
 import StatsError from "@/shared/components/stats/stats-error";
+import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
 import { formatAmount } from "./invoice-modal/invoice-data";
 
-export default async function ReportsStats() {
+interface ReportsStatsProps {
+  /** date filter of the page (YYYY-MM-DD), Saudi days */
+  from?: string;
+  to?: string;
+}
+
+// a picked day is a Saudi calendar day: show it as such
+function formatDay(day?: string | null) {
+  if (!day) return null;
+  return formatRiyadhDate(`${day}T12:00:00+03:00`, "ar-SA");
+}
+
+export default async function ReportsStats({ from, to }: ReportsStatsProps) {
   const t = await getTranslations("Reports.stats");
 
   let data: Awaited<ReturnType<typeof getInvoiceStats>>["data"];
   try {
-    ({ data } = await getInvoiceStats());
+    ({ data } = await getInvoiceStats({ fromDate: from, toDate: to }));
   } catch (error) {
     unstable_rethrow(error);
     return <StatsError />;
   }
 
+  const period = data.period;
+  const periodLabel = period
+    ? [
+        period.fromDate ? `${t("from")} ${formatDay(period.fromDate)}` : null,
+        `${t("to")} ${period.toDate ? formatDay(period.toDate) : t("today")}`,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : null;
+
   return (
     <StatsRow>
       <StatCard
         title={t("totalRevenue")}
+        caption={t("sinceStart")}
         value={`${formatAmount(data.totalRevenue)} ${t("currency")}`}
         icon={DollarSign}
         iconBg="bg-violet-100"
         iconColor="text-violet-500"
       />
-      <StatCard
-        title={t("invoicesThisMonth")}
-        value={String(data.invoicesThisMonth)}
-        icon={FileText}
-        iconBg="bg-blue-100"
-        iconColor="text-blue-500"
-      />
+      {period ? (
+        <div className="rounded-xl ring-2 ring-[#0C6175]/30">
+          <StatCard
+            title={t("periodRevenue")}
+            caption={`${periodLabel} · ${t("periodInvoices", {
+              paid: period.paidInvoices,
+              total: period.invoices,
+            })}`}
+            value={`${formatAmount(period.revenue)} ${t("currency")}`}
+            icon={CalendarRange}
+            iconBg="bg-teal-50"
+            iconColor="text-[#0C6175]"
+          />
+        </div>
+      ) : (
+        <StatCard
+          title={t("invoicesThisMonth")}
+          value={String(data.invoicesThisMonth)}
+          icon={FileText}
+          iconBg="bg-blue-100"
+          iconColor="text-blue-500"
+        />
+      )}
       <StatCard
         title={t("paidInvoices")}
         value={String(data.paidInvoices)}
