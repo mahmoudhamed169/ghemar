@@ -23,6 +23,8 @@ export interface Package {
   /** empty string = no free gift */
   freeGift?: string;
   freeGiftAr?: string;
+  /** subscriptions allowed per client, 0 / missing = unlimited */
+  maxPurchasesPerUser?: number;
   createdAt: string;
   updatedAt: string;
   __v: number;

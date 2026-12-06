@@ -11,6 +11,8 @@ export interface PackageExtrasBody {
   /** empty string = no free gift */
   freeGift?: string;
   freeGiftAr?: string;
+  /** subscriptions allowed per client, 0 = unlimited */
+  maxPurchasesPerUser?: number;
 }
 
 export interface CreatePackageBody extends PackageExtrasBody {

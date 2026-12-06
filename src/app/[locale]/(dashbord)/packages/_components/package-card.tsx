@@ -1,4 +1,4 @@
-import { Gift, SaudiRiyalIcon, ShoppingBag, Star, Tag, Users } from "lucide-react";
+import { Gift, SaudiRiyalIcon, ShoppingBag, Star, Tag, UserCheck, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -15,6 +15,7 @@ interface PackageCardProps {
 export default async function PackageCard({ pkg, sales }: PackageCardProps) {
   const t = await getTranslations("Packages.card");
   const ts = await getTranslations("Packages.sales");
+  const tm = await getTranslations("Packages.subscribers.methods");
   const locale = await getLocale();
   const isAr = locale === "ar";
   const numberLocale = isAr ? "ar-SA" : "en-US";
@@ -84,6 +85,13 @@ export default async function PackageCard({ pkg, sales }: PackageCardProps) {
           </span>
         </div>
 
+        {!!pkg.maxPurchasesPerUser && pkg.maxPurchasesPerUser > 0 && (
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0C6175] shrink-0" />
+            <span>{t("purchaseLimit", { count: pkg.maxPurchasesPerUser })}</span>
+          </div>
+        )}
+
         {(savingsLabel || freeGift) && (
           <div className="flex flex-wrap items-center gap-2">
             {savingsLabel && (
@@ -128,13 +136,22 @@ export default async function PackageCard({ pkg, sales }: PackageCardProps) {
               <span className="text-[11px] text-gray-500">{ts("active")}</span>
             </div>
           </div>
-          {sales && (sales.byMethod.supermarket > 0 || sales.byMethod.adminManual > 0) && (
+          {sales &&
+            (sales.byMethod.supermarket > 0 ||
+              sales.byMethod.adminManual > 0 ||
+              (sales.byMethod.deferred ?? 0) > 0) && (
             <p className="text-[11px] text-gray-500 text-center">
-              {ts("byMethod", {
-                gateway: sales.byMethod.gateway,
-                supermarket: sales.byMethod.supermarket,
-                manual: sales.byMethod.adminManual,
-              })}
+              {(
+                [
+                  ["gateway", sales.byMethod.gateway],
+                  ["supermarket", sales.byMethod.supermarket],
+                  ["admin_manual", sales.byMethod.adminManual],
+                  ["deferred", sales.byMethod.deferred ?? 0],
+                ] as const
+              )
+                .filter(([, n]) => n > 0)
+                .map(([method, n]) => `${tm(method)} ${n.toLocaleString(numberLocale)}`)
+                .join(" · ")}
             </p>
           )}
           <Link

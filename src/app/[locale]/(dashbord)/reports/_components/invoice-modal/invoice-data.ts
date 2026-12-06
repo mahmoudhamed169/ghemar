@@ -1,4 +1,4 @@
-import { Invoice } from "@/shared/lib/types/reports/invoice";
+import { Invoice, isUnpaidDeferred } from "@/shared/lib/types/reports/invoice";
 import type { InvoiceData } from "./invoice-modal";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
 
@@ -36,6 +36,34 @@ export function getInvoiceOrderNumber(invoice: Invoice) {
   return String(order);
 }
 
+/** an unpaid deferred invoice past its due date (checked when the page is rendered) */
+export function isOverdueDeferred(invoice: Pick<Invoice, "deferred">, now = Date.now()) {
+  const due = invoice.deferred?.dueDate;
+  return isUnpaidDeferred(invoice) && !!due && new Date(due).getTime() < now;
+}
+
+/** How the invoice was paid, for screens and prints */
+export function getPaymentMethodLabel(invoice: Invoice, locale = "ar") {
+  if (invoice.method === "deferred") {
+    const unpaid = isUnpaidDeferred(invoice);
+    if (locale === "ar") return unpaid ? "بالآجل - غير مدفوعة" : "بالآجل - مدفوعة";
+    return unpaid ? "Deferred - unpaid" : "Deferred - paid";
+  }
+  return invoice.gateway || invoice.method || "-";
+}
+
+/** wa.me wants digits only, with the country code: +966 5x → 9665x; a local 05x gets 966 */
+export function whatsappUrl(phone: string | undefined, text: string) {
+  let digits = (phone ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  if (/^5\d{8}$/.test(digits)) digits = `966${digits}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export function deferredWhatsappText(p: { name?: string; packageName: string; amount: number; link: string }) {
+  const greeting = p.name?.trim() ? `مرحباً ${p.name.trim()}،` : "مرحباً،";
+  return `${greeting} تم إضافة باقة ${p.packageName} لحسابك. يمكنك دفع مبلغ ${formatAmount(p.amount)} ر.س عبر الرابط: ${p.link}`;
+}
+
 export function mapInvoiceToInvoiceData(
   invoice: Invoice,
   locale = "ar",
@@ -44,7 +72,7 @@ export function mapInvoiceToInvoiceData(
     invoiceId: invoice._id,
     clientName: invoice.user?.name || "-",
     orderNumber: getInvoiceOrderNumber(invoice) || invoice.packageId?._id || "-",
-    driverName: invoice.gateway || invoice.method || "-",
+    driverName: getPaymentMethodLabel(invoice, locale),
     date: formatInvoiceDate(invoice.createdAt, locale),
     baseAmount: invoice.amount,
     discount: invoice.discountAmount || 0,
@@ -53,5 +81,20 @@ export function mapInvoiceToInvoiceData(
     status: invoice.status,
     currency: invoice.currency,
     packageName: getInvoicePackageName(invoice, locale),
+    unpaid: isUnpaidDeferred(invoice),
+    deferred:
+      invoice.method === "deferred" && invoice.deferred
+        ? {
+            status: invoice.deferred.status,
+            dueDate: invoice.deferred.dueDate,
+            overdue: isOverdueDeferred(invoice),
+            note: invoice.deferred.note,
+            paidAt: invoice.deferred.paidAt,
+            paidVia: invoice.deferred.paidVia,
+            paidNote: invoice.deferred.paidNote,
+            paymentLink: invoice.paymentLink ?? null,
+            clientPhone: invoice.user?.phone,
+          }
+        : undefined,
   };
 }

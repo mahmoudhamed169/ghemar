@@ -765,10 +765,15 @@
       "expiredPromoCodes": "رموز منتهية"
     },
     "table": {
+      "allPackages": "كل الباقات",
+      "perUser": "{count} مرة لكل عميل",
+      "perUserUnlimited": "بلا حد",
       "empty": "لا توجد أكواد خصم",
       "usageUnit": "استخدام",
       "currency": "ريال",
       "headers": {
+        "packages": "الباقات",
+        "perUser": "لكل عميل",
         "serial": "الرقم التسلسلي",
         "id": "ID",
         "code": "كود الخصم",
@@ -783,6 +788,12 @@
     "form": {
       "title": "إضافة كود خصم",
       "fields": {
+        "packages": "الباقات المسموح بها",
+        "packagesHint": "اتركها فارغة ليعمل الكود على كل الباقات",
+        "packagesError": "تعذر تحميل الباقات",
+        "packageCount": "{count} باقة محددة",
+        "perUser": "عدد مرات الاستخدام لكل عميل",
+        "unlimited": "بلا حد",
         "code": "كود الخصم",
         "discountType": "نوع الخصم",
         "percentage": "نسبة مئوية %",
@@ -985,6 +996,7 @@
       "addButton": "إضافة باقة"
     },
     "card": {
+      "purchaseLimit": "الحد: {count} اشتراك لكل عميل",
       "month": "شهر",
       "bagsPerMonth": "أكياس / شهر",
       "expressWash": "غسيل سريع / شهر",
@@ -1003,6 +1015,10 @@
       "currency": "ر.س"
     },
     "modal": {
+      "maxPurchasesPerUser": "عدد مرات الاشتراك المسموح لكل عميل",
+      "unlimited": "بلا حد",
+      "maxPurchasesHint": "يشمل الشراء من التطبيق وأكواد التفعيل والفواتير الآجلة. الأدمن يقدر يتجاوز الحد بالتفعيل اليدوي أو الفاتورة الآجلة.",
+      "maxPurchasesInvalid": "أدخل رقماً صحيحاً من 1 فأكثر، أو اختر «بلا حد».",
       "addTitle": "إضافة باقة جديدة",
       "editTitle": "تعديل الباقة",
       "nameAr": "اسم الباقة (عربي)",
@@ -1078,6 +1094,7 @@
         "status": "الحالة"
       },
       "methods": {
+        "deferred": "بالآجل",
         "gateway": "دفع إلكتروني",
         "supermarket": "كود سوبرماركت",
         "admin_manual": "تفعيل يدوي"
@@ -1086,8 +1103,72 @@
     }
   },
   "Reports": {
+    "deferred": {
+      "addButton": "إضافة باقة بالدفع الآجل",
+      "dialogTitle": "إضافة باقة بالدفع الآجل",
+      "dialogSubtitle": "العميل يستلم الأكياس الآن ويدفع لاحقاً عبر رابط دفع.",
+      "client": "العميل",
+      "clientSearch": "ابحث بالاسم أو رقم الجوال",
+      "clientSearching": "جاري البحث...",
+      "clientNoResults": "لا يوجد عملاء بهذا البحث",
+      "clientChange": "تغيير",
+      "package": "الباقة",
+      "packagePlaceholder": "اختر الباقة",
+      "packagesLoading": "جاري تحميل الباقات...",
+      "amount": "المبلغ",
+      "amountHint": "يبدأ بسعر الباقة — عدّله لو فيه خصم. ده المبلغ اللي هيدفعه العميل.",
+      "amountInvalid": "أدخل مبلغاً صحيحاً أكبر من صفر.",
+      "currency": "ر.س",
+      "dueDate": "تاريخ الاستحقاق",
+      "note": "ملاحظة",
+      "notePlaceholder": "مثال: يدفع آخر الشهر",
+      "optional": "(اختياري)",
+      "submit": "إضافة وإنشاء رابط الدفع",
+      "submitting": "جاري الإضافة...",
+      "cancel": "إلغاء",
+      "successTitle": "تم إضافة الباقة وإنشاء رابط الدفع",
+      "successHint": "الأكياس أُضيفت للعميل الآن، وستتحول الفاتورة إلى مدفوعة تلقائياً بعد الدفع.",
+      "done": "تم",
+      "paymentLink": "رابط الدفع",
+      "copyLink": "نسخ الرابط",
+      "copyPaymentLink": "نسخ رابط الدفع",
+      "copied": "تم نسخ الرابط",
+      "copyFailed": "تعذر النسخ، انسخ الرابط يدوياً",
+      "whatsapp": "إرسال عبر واتساب",
+      "newLink": "رابط جديد",
+      "newLinkConfirm": "الرابط القديم سيتوقف عن العمل. متابعة؟",
+      "newLinkDone": "تم إنشاء رابط جديد",
+      "continue": "متابعة",
+      "markPaid": "تسجيل كمدفوعة",
+      "markPaidTitle": "تسجيل الفاتورة كمدفوعة",
+      "markPaidHint": "استخدمها لو العميل دفع كاش أو تحويل. رابط الدفع سيتوقف عن العمل.",
+      "markPaidNote": "ملاحظة",
+      "markPaidNotePlaceholder": "مثال: كاش",
+      "markPaidConfirm": "تأكيد",
+      "markPaidDone": "تم تسجيل الفاتورة كمدفوعة",
+      "error": "حدث خطأ، حاول مرة أخرى",
+      "method": "بالآجل",
+      "unpaid": "غير مدفوعة",
+      "paid": "مدفوعة",
+      "manually": "يدوياً",
+      "viaLink": "عبر الرابط",
+      "due": "الاستحقاق: {date}",
+      "overdue": "متأخرة",
+      "more": "إجراءات أخرى",
+      "details": {
+        "title": "الدفع الآجل",
+        "status": "حالة السداد",
+        "dueDate": "تاريخ الاستحقاق",
+        "note": "ملاحظة",
+        "paidVia": "طريقة السداد",
+        "paidAt": "تاريخ السداد",
+        "paidNote": "ملاحظة السداد"
+      }
+    },
     "title": "الفواتير والتقارير المالية",
     "stats": {
+      "deferredUnpaid": "مستحقات آجلة",
+      "deferredUnpaidCount": "{count} فاتورة",
       "totalRevenue": "إجمالي الإيرادات",
       "invoicesThisMonth": "عدد الفواتير هذا الشهر",
       "paidInvoices": "الفواتير المدفوعة",
@@ -1101,6 +1182,10 @@
       "today": "اليوم"
     },
     "filters": {
+      "paymentStatus": "حالة السداد",
+      "paymentAll": "كل حالات السداد",
+      "paymentUnpaid": "غير مدفوعة (آجل)",
+      "paymentPaid": "مدفوعة",
       "search": "ابحث في الفواتير",
       "dateRange": "فلتر حسب المدة الزمنية",
       "from": "من",

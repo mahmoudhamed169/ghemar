@@ -24,6 +24,10 @@ interface FormState {
   usageLimit: string;
   expiryDate: string;
   applicableCities: string[];
+  /** empty = every package */
+  applicablePackages: string[];
+  maxUsagePerUser: string;
+  perUserUnlimited: boolean;
 }
 
 function toFormState(promoCode: PromoCode): FormState {
@@ -34,6 +38,10 @@ function toFormState(promoCode: PromoCode): FormState {
     usageLimit: promoCode.maxUsage ? String(promoCode.maxUsage) : "",
     expiryDate: promoCode.expiryDate ? promoCode.expiryDate.split("T")[0] : "",
     applicableCities: (promoCode.applicableCities ?? []).map(refId),
+    applicablePackages: (promoCode.applicablePackages ?? []).map(refId),
+    maxUsagePerUser: promoCode.maxUsagePerUser ? String(promoCode.maxUsagePerUser) : "1",
+    // 0 = unlimited; missing on old codes = 1
+    perUserUnlimited: promoCode.maxUsagePerUser === 0,
   };
 }
 
@@ -57,6 +65,12 @@ function buildBody(initial: FormState, form: FormState): UpdatePromoCodeBody {
   if (!sameIds(form.applicableCities, initial.applicableCities)) {
     body.applicableCities = form.applicableCities;
   }
+  if (!sameIds(form.applicablePackages, initial.applicablePackages)) {
+    body.applicablePackages = form.applicablePackages;
+  }
+  const perUser = form.perUserUnlimited ? 0 : Number(form.maxUsagePerUser);
+  const initialPerUser = initial.perUserUnlimited ? 0 : Number(initial.maxUsagePerUser);
+  if (perUser !== initialPerUser) body.maxUsagePerUser = perUser;
   return body;
 }
 
@@ -91,6 +105,8 @@ export default function EditCodeForm({ promoCode, onClose }: EditCodeFormProps) 
     value > 0 &&
     (form.discountType !== "percentage" || value <= 100) &&
     (!form.usageLimit || Number(form.usageLimit) >= 1) &&
+    (form.perUserUnlimited ||
+      (Number.isInteger(Number(form.maxUsagePerUser)) && Number(form.maxUsagePerUser) >= 1)) &&
     !!form.expiryDate;
 
   const body = buildBody(initial, form);
@@ -116,6 +132,21 @@ export default function EditCodeForm({ promoCode, onClose }: EditCodeFormProps) 
         getCityName={getCityName}
         onChange={handleChange}
         onToggleCity={handleToggleCity}
+        applicablePackages={form.applicablePackages}
+        onTogglePackage={(id) =>
+          setForm((prev) => ({
+            ...prev,
+            applicablePackages: prev.applicablePackages.includes(id)
+              ? prev.applicablePackages.filter((x) => x !== id)
+              : [...prev.applicablePackages, id],
+          }))
+        }
+        knownPackages={(promoCode.applicablePackages ?? []).flatMap((p) =>
+          typeof p === "string" ? [] : [{ _id: p._id, name: p.name }],
+        )}
+        maxUsagePerUser={form.maxUsagePerUser}
+        perUserUnlimited={form.perUserUnlimited}
+        onPerUserUnlimited={(perUserUnlimited) => setForm((prev) => ({ ...prev, perUserUnlimited }))}
       />
 
       {form.code.trim().toUpperCase() !== initial.code && (

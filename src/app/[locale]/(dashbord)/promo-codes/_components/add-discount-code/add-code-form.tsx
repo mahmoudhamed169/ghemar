@@ -20,6 +20,10 @@ interface FormState {
   usageLimit: string;
   expiryDate: string;
   applicableCities: string[];
+  /** empty = every package */
+  applicablePackages: string[];
+  maxUsagePerUser: string;
+  perUserUnlimited: boolean;
 }
 
 const INITIAL_STATE: FormState = {
@@ -29,7 +33,13 @@ const INITIAL_STATE: FormState = {
   usageLimit: "",
   expiryDate: "",
   applicableCities: [],
+  applicablePackages: [],
+  maxUsagePerUser: "1",
+  perUserUnlimited: false,
 };
+
+const toggle = (list: string[], id: string) =>
+  list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
 export default function AddCodeForm({ onClose }: AddCodeFormProps) {
   const locale = useLocale();
@@ -60,11 +70,15 @@ export default function AddCodeForm({ onClose }: AddCodeFormProps) {
     }));
   };
 
+  const perUser = Number(form.maxUsagePerUser);
+  const perUserValid = form.perUserUnlimited || (Number.isInteger(perUser) && perUser >= 1);
+
   const isValid = !!(
     form.code.trim() &&
     form.discountValue &&
     form.usageLimit &&
-    form.expiryDate
+    form.expiryDate &&
+    perUserValid
   );
 
   const handleSave = () => {
@@ -78,7 +92,8 @@ export default function AddCodeForm({ onClose }: AddCodeFormProps) {
         expiryDate: new Date(form.expiryDate).toISOString(),
         usageLimit: Number(form.usageLimit),
         applicableCities: form.applicableCities,
-        applicablePackages: [],
+        applicablePackages: form.applicablePackages,
+        maxUsagePerUser: form.perUserUnlimited ? 0 : perUser,
       },
       {
         onSuccess: () => {
@@ -109,6 +124,13 @@ export default function AddCodeForm({ onClose }: AddCodeFormProps) {
         getCityName={getCityName}
         onChange={handleChange}
         onToggleCity={handleToggleCity}
+        applicablePackages={form.applicablePackages}
+        onTogglePackage={(id) =>
+          setForm((prev) => ({ ...prev, applicablePackages: toggle(prev.applicablePackages, id) }))
+        }
+        maxUsagePerUser={form.maxUsagePerUser}
+        perUserUnlimited={form.perUserUnlimited}
+        onPerUserUnlimited={(perUserUnlimited) => setForm((prev) => ({ ...prev, perUserUnlimited }))}
       />
 
       <AddCodeActions

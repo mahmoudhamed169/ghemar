@@ -9,8 +9,10 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get("status") ?? undefined;
     const fromDate = searchParams.get("from") ?? undefined;
     const toDate = searchParams.get("to") ?? undefined;
+    const ps = searchParams.get("paymentStatus");
+    const paymentStatus = ps === "paid" || ps === "unpaid" ? ps : undefined;
 
-    const data = await getInvoices({ page: 1, limit: 9999, search, status, fromDate, toDate });
+    const data = await getInvoices({ page: 1, limit: 9999, search, status, fromDate, toDate, paymentStatus });
     return NextResponse.json(data);
   } catch (error) {
     unstable_rethrow(error);

@@ -23,6 +23,7 @@ export async function getInvoices({
   toDate,
   invoiceId,
   clientId,
+  paymentStatus,
 }: InvoicesParams = {}): Promise<InvoicesResponse> {
   const session = await getServerSession(authOptions);
   const token = session?.accessToken;
@@ -36,6 +37,7 @@ export async function getInvoices({
     ...(toDate && { toDate }),
     ...(invoiceId && { invoiceId }),
     ...(clientId && { clientId }),
+    ...(paymentStatus && { paymentStatus }),
   });
 
   const res = await apiFetch(

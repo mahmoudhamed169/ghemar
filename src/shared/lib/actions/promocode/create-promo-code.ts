@@ -27,10 +27,15 @@ export async function createPromoCodeAction(
     },
   );
 
-  if (!res.ok) throw new Error(`Failed to create promo code: ${res.status}`);
+  // the server's Arabic message is returned, not thrown:
+  // Next.js hides thrown messages of server actions in production
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    return { success: false, message: typeof json?.message === "string" ? json.message : "" };
+  }
 
   revalidateTag("promo-codes", {});
   revalidatePath("/[locale]/promo-codes", "page");
 
-  return res.json();
+  return json;
 }

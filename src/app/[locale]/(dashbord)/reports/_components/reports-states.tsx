@@ -1,9 +1,8 @@
 import { unstable_rethrow } from "next/navigation";
-import { CalendarRange, CheckCircle, DollarSign, FileText, XCircle } from "lucide-react";
+import { CalendarRange, CheckCircle, Clock, DollarSign, FileText, XCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getInvoiceStats } from "@/shared/lib/services/reports/get-invoice-stats";
 import StatCard from "@/shared/components/stats/stat-card";
-import StatsRow from "@/shared/components/stats/stats-row";
 import StatsError from "@/shared/components/stats/stats-error";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
 import { formatAmount } from "./invoice-modal/invoice-data";
@@ -41,8 +40,11 @@ export default async function ReportsStats({ from, to }: ReportsStatsProps) {
         .join(" ")
     : null;
 
+  const deferred = data.deferredUnpaid ?? { count: 0, amount: 0 };
+
+  // five cards: the shared StatsRow fits four
   return (
-    <StatsRow>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
       <StatCard
         title={t("totalRevenue")}
         caption={t("sinceStart")}
@@ -88,6 +90,14 @@ export default async function ReportsStats({ from, to }: ReportsStatsProps) {
         iconBg="bg-red-100"
         iconColor="text-red-500"
       />
-    </StatsRow>
+      <StatCard
+        title={t("deferredUnpaid")}
+        caption={t("deferredUnpaidCount", { count: deferred.count })}
+        value={`${formatAmount(deferred.amount)} ${t("currency")}`}
+        icon={Clock}
+        iconBg="bg-amber-100"
+        iconColor="text-amber-600"
+      />
+    </div>
   );
 }
