@@ -1061,7 +1061,7 @@
       "packagePlaceholder": "Choose a package",
       "packagesLoading": "Loading packages...",
       "amount": "Amount",
-      "amountHint": "The package price by default; you can change it.",
+      "amountHint": "Starts at the package price — change it for a discount. This is what the client pays.",
       "amountInvalid": "Enter a valid amount above zero.",
       "currency": "SAR",
       "dueDate": "Due date",

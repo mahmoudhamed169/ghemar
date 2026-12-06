@@ -110,8 +110,8 @@ export default function AddDeferredInvoiceButton() {
         const res = await createDeferredInvoice({
           userId: client._id,
           packageId: pkg._id,
-          // send the amount only when it differs from the package price
-          ...(amountValue !== pkg.price && { amount: amountValue }),
+          // always the admin's amount (e.g. after a discount), never left to the server
+          amount: amountValue,
           ...(dueDate && { dueDate }),
           ...(note.trim() && { note: note.trim() }),
         });
