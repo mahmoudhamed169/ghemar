@@ -39,6 +39,7 @@ export const PIECE_TYPE_KEYS = [
   "socks",
   "towel",
   "school_dress",
+  "kids_clothing",
 ] as const;
 
 export type PieceTypeKey = (typeof PIECE_TYPE_KEYS)[number];
