@@ -275,6 +275,22 @@
     }
   },
   "orders": {
+    "stages": {
+      "all": { "label": "All orders", "hint": "No filter" },
+      "pickup": { "label": "Waiting for pickup", "hint": "New, assigning a driver, or driver on the way" },
+      "laundry": { "label": "With driver / at laundry", "hint": "Picked up, sorting, or washing" },
+      "return": { "label": "Ready to return", "hint": "Done — sorted by delivery time" },
+      "done": { "label": "Finished", "hint": "Delivered, cancelled, or with a problem" },
+      "narrow": "Pick a status:",
+      "clearStatus": "All statuses of the stage",
+      "days": {
+        "today": "Today — {date}",
+        "tomorrow": "Tomorrow — {date}",
+        "overdue": "Overdue — {date}",
+        "noSlot": "No delivery time yet",
+        "count": "{count} orders"
+      }
+    },
     "title": "New Customer Orders",
     "filters": {
       "search_placeholder": "Search for an order",

@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import OrdersTable from "./_components/orders-table";
 import OrdersStats from "./_components/orders-stats";
 import OrdersFilters from "./_components/orders-filter";
-import OrdersStatusFilter from "./_components/orders-status-filter";
+import OrdersStageFilter from "./_components/orders-stage-filter";
+import OrdersStageCounts from "./_components/orders-stage-counts";
+import { stageOfStatus } from "@/shared/lib/utils/order-stages";
 import StatsRowSkeleton from "@/shared/components/stats/stats-row-skeleton";
 
 interface Props {
@@ -12,6 +14,7 @@ interface Props {
     page?: string;
     search?: string;
     status?: string;
+    stage?: string;
     isExpressWash?: string;
     branchId?: string;
     orderId?: string;
@@ -19,7 +22,7 @@ interface Props {
 }
 
 export default async function OrdersPage({ searchParams }: Props) {
-  const { currentPage, currentSearch, currentStatus, currentIsExpressWash, currentBranchId, currentOrderId } =
+  const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash, currentBranchId, currentOrderId } =
     parseOrdersSearchParams(await searchParams);
 
   const { data: orders, pagination } = await getOrders({
@@ -50,12 +53,17 @@ export default async function OrdersPage({ searchParams }: Props) {
         <OrdersStats {...statsFilters} />
       </Suspense>
       <OrdersFilters />
-      <OrdersStatusFilter variant="unified" />
+      <Suspense key={JSON.stringify(statsFilters)} fallback={<OrdersStageFilter />}>
+        <OrdersStageCounts {...statsFilters} />
+      </Suspense>
       <OrdersTable
         orders={orders}
         page={currentPage}
         pageSize={pageSize}
         totalPages={totalPages}
+        groupByDeliveryDay={
+          (currentStage ?? stageOfStatus(typeof currentStatus === "string" ? currentStatus : undefined)) === "return"
+        }
       />
     </>
   );

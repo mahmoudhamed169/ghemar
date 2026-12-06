@@ -274,6 +274,27 @@ function FlowPreview({ sections }: { sections: FlowSection[] }) {
   )
 }
 
+// ─── "Status sequence" button (also used by the stage filter) ────────────────
+
+export function StatusFlowButton() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button className="shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm text-[#0C6175] border border-[#0C6175]/30 rounded-lg hover:bg-[#0C6175]/5 transition-all whitespace-nowrap">
+          <Info className="w-4 h-4" />
+          تسلسل الحالات
+        </button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-100 max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>تسلسل حالات الطلب</DialogTitle>
+        </DialogHeader>
+        <FlowPreview sections={UNIFIED_FLOW_SECTIONS} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 // ─── Main filter ──────────────────────────────────────────────────────────────
 
 function OrdersStatusFilterContent({ variant }: { variant: "regular" | "package" | "unified" }) {

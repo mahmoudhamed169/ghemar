@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { getTranslations, getLocale } from "next-intl/server";
 import { CalendarClock, ShoppingBag } from "lucide-react";
@@ -35,10 +36,25 @@ interface Props {
   orders: Order[];
   /** rows before this page: (page - 1) * pageSize */
   offset: number;
+  /** put a "today / tomorrow / date" row before each delivery day (orders come soonest first) */
+  groupByDeliveryDay?: boolean;
 }
 
-export default async function OrdersTableBody({ orders, offset }: Props) {
+const COLUMNS = 11;
+
+/** Saudi calendar day of a date, as YYYY-MM-DD */
+function riyadhDayKey(value: string | Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Riyadh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(value));
+}
+
+export default async function OrdersTableBody({ orders, offset, groupByDeliveryDay }: Props) {
   const t = await getTranslations("orders.table");
+  const tg = await getTranslations("orders.stages.days");
   const tp = await getTranslations("orders.pickup_time");
   const locale = await getLocale();
 
@@ -47,7 +63,7 @@ export default async function OrdersTableBody({ orders, offset }: Props) {
       <TableBody>
         <TableRow>
           <TableCell
-            colSpan={10}
+            colSpan={COLUMNS}
             className="text-center text-gray-400 py-12 text-sm"
           >
             {t("no_orders")}
@@ -57,9 +73,31 @@ export default async function OrdersTableBody({ orders, offset }: Props) {
     );
   }
 
+  // delivery day of each row, and how many rows of this page fall on it
+  const dayOf = (order: Order) =>
+    order.chosenDeliverySlot?.start ? riyadhDayKey(order.chosenDeliverySlot.start) : "none";
+  const dayCounts = new Map<string, number>();
+  if (groupByDeliveryDay) {
+    for (const o of orders) dayCounts.set(dayOf(o), (dayCounts.get(dayOf(o)) ?? 0) + 1);
+  }
+  const now = new Date();
+  const today = riyadhDayKey(now);
+  const tomorrow = riyadhDayKey(new Date(now.getTime() + 24 * 3600 * 1000));
+  const dayLabel = (key: string, start?: string) => {
+    if (key === "none" || !start) return { text: tg("noSlot"), tone: "bg-gray-50 text-gray-500" };
+    const date = formatRiyadhDate(start, locale, { weekday: "long", day: "numeric", month: "long" }) ?? key;
+    if (key < today) return { text: tg("overdue", { date }), tone: "bg-red-50 text-red-700" };
+    if (key === today) return { text: tg("today", { date }), tone: "bg-emerald-50 text-emerald-800" };
+    if (key === tomorrow) return { text: tg("tomorrow", { date }), tone: "bg-sky-50 text-sky-800" };
+    return { text: date, tone: "bg-gray-50 text-gray-700" };
+  };
+
   return (
     <TableBody>
       {orders.map((order: Order, index: number) => {
+        const day = groupByDeliveryDay ? dayOf(order) : null;
+        const startsDay = day !== null && (index === 0 || dayOf(orders[index - 1]) !== day);
+        const label = startsDay ? dayLabel(day!, order.chosenDeliverySlot?.start) : null;
         const district = order.pickup?.address?.area || order.delivery?.address?.area;
         // only what the delivery widgets need crosses to the client
         const deliveryOrder = {
@@ -69,7 +107,21 @@ export default async function OrdersTableBody({ orders, offset }: Props) {
           canSetDeliveryTime: order.canSetDeliveryTime,
         };
         return (
-        <OrderDeliveryRow key={order._id} order={deliveryOrder}>
+        <Fragment key={order._id}>
+        {label && (
+          <TableRow className="hover:bg-transparent border-b-0">
+            <TableCell colSpan={COLUMNS} className={`py-2 px-4 ${label.tone}`}>
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <CalendarClock className="w-4 h-4" />
+                {label.text}
+                <span className="text-xs font-normal opacity-70">
+                  · {tg("count", { count: dayCounts.get(day!) ?? 0 })}
+                </span>
+              </span>
+            </TableCell>
+          </TableRow>
+        )}
+        <OrderDeliveryRow order={deliveryOrder}>
           <TableCell className="text-center text-sm text-gray-500">
             {offset + index + 1}
           </TableCell>
@@ -201,6 +253,7 @@ export default async function OrdersTableBody({ orders, offset }: Props) {
             <OrderActions order={order} />
           </TableCell>
         </OrderDeliveryRow>
+        </Fragment>
         );
       })}
     </TableBody>
