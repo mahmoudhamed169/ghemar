@@ -55,6 +55,11 @@ export async function markInvoicePaid(invoiceId: string, note?: string) {
   return post(`/${encodeURIComponent(invoiceId)}/mark-paid`, note?.trim() ? { note: note.trim() } : {});
 }
 
+/** Cancel a deferred invoice: its bags are taken back and it counts nowhere; the link stops working */
+export async function cancelDeferredInvoice(invoiceId: string, reason?: string) {
+  return post(`/${encodeURIComponent(invoiceId)}/cancel`, reason?.trim() ? { reason: reason.trim() } : {});
+}
+
 export interface CustomerOption {
   _id: string;
   name?: string;

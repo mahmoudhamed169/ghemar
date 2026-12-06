@@ -24,8 +24,10 @@ export interface InvoiceOrder {
 export type InvoiceMethod = "gateway" | "supermarket" | "admin_manual" | "deferred";
 
 /** A package given now and paid later through a payment link (or marked paid by hand) */
+export type DeferredStatus = "unpaid" | "paid" | "cancelled";
+
 export interface DeferredInfo {
-  status: "unpaid" | "paid";
+  status: DeferredStatus;
   dueDate?: string;
   note?: string;
   linkCreatedAt?: string;
@@ -35,6 +37,13 @@ export interface DeferredInfo {
   paidBy?: string;
   paidNote?: string;
   gatewayTransactionId?: string;
+  /** cancelled: the package's bags were taken back, the invoice counts nowhere */
+  cancelledAt?: string;
+  /** admin id */
+  cancelledBy?: string;
+  cancelReason?: string;
+  /** bags removed from the client's balance */
+  bagsTakenBack?: number;
 }
 
 export interface Invoice {
@@ -59,6 +68,8 @@ export interface Invoice {
   gatewayTransactionId?: string;
   paymentUrl?: string;
   completedAt?: string;
+  /** bags of the package the client already used */
+  usedBags?: number;
   createdAt: string;
   updatedAt?: string;
 }
@@ -79,8 +90,8 @@ export interface InvoicesParams {
   toDate?: string;
   invoiceId?: string;
   clientId?: string;
-  /** unpaid = deferred invoices not paid yet */
-  paymentStatus?: "paid" | "unpaid";
+  /** unpaid = deferred invoices not paid yet, cancelled = cancelled deferred invoices */
+  paymentStatus?: PaymentStatusFilter;
 }
 
 export interface InvoicesResponse {
@@ -118,6 +129,23 @@ export interface InvoicePeriodStats {
 export interface InvoiceStatsResponse {
   success: boolean;
   data: InvoiceStats;
+}
+
+export type PaymentStatusFilter = "paid" | "unpaid" | "cancelled";
+
+export function isPaymentStatusFilter(value: unknown): value is PaymentStatusFilter {
+  return value === "paid" || value === "unpaid" || value === "cancelled";
+}
+
+/**
+ * The server cancels a deferred invoice unless it is already cancelled, was paid through the
+ * link (refund it from the gateway first) or the client already used some of its bags.
+ */
+export function canCancelDeferred(invoice: Pick<Invoice, "method" | "deferred" | "usedBags">) {
+  const d = invoice.deferred;
+  if (invoice.method !== "deferred" || !d || d.status === "cancelled") return false;
+  if (d.status === "paid" && d.paidVia === "link") return false;
+  return !(invoice.usedBags && invoice.usedBags > 0);
 }
 
 /** Body of POST /api/admin/invoices/deferred */

@@ -25,11 +25,13 @@ export interface InvoiceData {
   packageName?: string;
   /** a deferred invoice whose money has not come in yet */
   unpaid?: boolean;
+  /** cancelled invoice: never printed as paid */
+  cancelled?: boolean;
   deferred?: InvoiceDeferredData;
 }
 
 export interface InvoiceDeferredData {
-  status: "unpaid" | "paid";
+  status: "unpaid" | "paid" | "cancelled";
   dueDate?: string;
   /** unpaid and past the due date */
   overdue?: boolean;
@@ -39,6 +41,9 @@ export interface InvoiceDeferredData {
   paidNote?: string;
   paymentLink: string | null;
   clientPhone?: string;
+  cancelledAt?: string;
+  cancelReason?: string;
+  bagsTakenBack?: number;
 }
 
 interface InvoiceModalProps {

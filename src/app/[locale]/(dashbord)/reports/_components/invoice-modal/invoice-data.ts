@@ -45,9 +45,10 @@ export function isOverdueDeferred(invoice: Pick<Invoice, "deferred">, now = Date
 /** How the invoice was paid, for screens and prints */
 export function getPaymentMethodLabel(invoice: Invoice, locale = "ar") {
   if (invoice.method === "deferred") {
-    const unpaid = isUnpaidDeferred(invoice);
-    if (locale === "ar") return unpaid ? "بالآجل - غير مدفوعة" : "بالآجل - مدفوعة";
-    return unpaid ? "Deferred - unpaid" : "Deferred - paid";
+    const status = invoice.deferred?.status ?? "paid";
+    const ar = { unpaid: "بالآجل - غير مدفوعة", paid: "بالآجل - مدفوعة", cancelled: "بالآجل - ملغاة" };
+    const en = { unpaid: "Deferred - unpaid", paid: "Deferred - paid", cancelled: "Deferred - cancelled" };
+    return (locale === "ar" ? ar : en)[status];
   }
   return invoice.gateway || invoice.method || "-";
 }
@@ -82,6 +83,7 @@ export function mapInvoiceToInvoiceData(
     currency: invoice.currency,
     packageName: getInvoicePackageName(invoice, locale),
     unpaid: isUnpaidDeferred(invoice),
+    cancelled: invoice.status === "cancelled" || invoice.deferred?.status === "cancelled",
     deferred:
       invoice.method === "deferred" && invoice.deferred
         ? {
@@ -94,6 +96,9 @@ export function mapInvoiceToInvoiceData(
             paidNote: invoice.deferred.paidNote,
             paymentLink: invoice.paymentLink ?? null,
             clientPhone: invoice.user?.phone,
+            cancelledAt: invoice.deferred.cancelledAt,
+            cancelReason: invoice.deferred.cancelReason,
+            bagsTakenBack: invoice.deferred.bagsTakenBack,
           }
         : undefined,
   };

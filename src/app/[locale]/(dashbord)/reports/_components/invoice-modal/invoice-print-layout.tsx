@@ -116,10 +116,10 @@ export default function InvoicePrintLayout({
           { label: "تاريخ الإصدار", value: invoice.date },
           {
             label: "حالة الفاتورة",
-            value: invoice.unpaid ? "⏳ غير مدفوعة" : "✓ مدفوعة",
+            value: invoice.cancelled ? "✕ ملغاة" : invoice.unpaid ? "⏳ غير مدفوعة" : "✓ مدفوعة",
             valueStyle: {
-              background: invoice.unpaid ? "#fef3c7" : "#d1fae5",
-              color: invoice.unpaid ? "#92400e" : "#065f46",
+              background: invoice.cancelled ? "#e5e7eb" : invoice.unpaid ? "#fef3c7" : "#d1fae5",
+              color: invoice.cancelled ? "#4b5563" : invoice.unpaid ? "#92400e" : "#065f46",
               padding: "2px 14px",
               borderRadius: 20,
               fontSize: 12,
@@ -341,9 +341,9 @@ export default function InvoicePrintLayout({
                 lineHeight: 1.4,
               }}
             >
-              {invoice.unpaid ? "آجل" : "مدفوع"}
+              {invoice.cancelled ? "فاتورة" : invoice.unpaid ? "آجل" : "مدفوع"}
               <br />
-              {invoice.unpaid ? "غير مدفوع" : "بالكامل"}
+              {invoice.cancelled ? "ملغاة" : invoice.unpaid ? "غير مدفوع" : "بالكامل"}
             </span>
           </div>
         </div>
