@@ -6,6 +6,7 @@ import EditCodeButton from "./edit-discount-code/edit-code-button";
 import DeleteCodeButton from "./delete-discount-code/delete-code-button";
 import { getPromoCodes } from "@/shared/lib/services/promocode/get-promo-codes";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
+import { refId } from "@/shared/lib/types/promocode/promo-codes";
 
 function formatExpiryDate(dateStr: string, locale: string): string {
   return (
@@ -32,7 +33,7 @@ export default async function CodesTableBody() {
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={9} className="text-center py-16 text-gray-400">
+          <TableCell colSpan={11} className="text-center py-16 text-gray-400">
             {t("empty")}
           </TableCell>
         </TableRow>
@@ -63,8 +64,29 @@ export default async function CodesTableBody() {
             {/* the code's total use limit; none = unlimited */}
             {code.maxUsage ? `${code.maxUsage} ${t("usageUnit")}` : t("unlimited")}
           </TableCell>
+          <TableCell className="text-center text-gray-600 text-sm whitespace-nowrap">
+            {code.maxUsagePerUser === 0
+              ? t("perUserUnlimited")
+              : t("perUser", { count: code.maxUsagePerUser ?? 1 })}
+          </TableCell>
           <TableCell className="text-center text-gray-600">
             {code.currentUsage}
+          </TableCell>
+          <TableCell className="text-center">
+            {code.applicablePackages?.length ? (
+              <div className="flex flex-wrap justify-center gap-1 max-w-48 mx-auto">
+                {code.applicablePackages.map((p) => (
+                  <span
+                    key={refId(p)}
+                    className="inline-flex px-2 py-0.5 rounded-md bg-[#0C6175]/8 text-[#0C6175] text-xs"
+                  >
+                    {typeof p === "string" ? p.slice(-6) : p.name || refId(p).slice(-6)}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <span className="text-xs text-gray-400">{t("allPackages")}</span>
+            )}
           </TableCell>
           <TableCell className="text-center text-gray-600">
             {formatExpiryDate(code.expiryDate, "ar")}

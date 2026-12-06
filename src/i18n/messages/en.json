@@ -710,10 +710,15 @@
       "expiredPromoCodes": "Expired Codes"
     },
     "table": {
+      "allPackages": "All packages",
+      "perUser": "{count} per client",
+      "perUserUnlimited": "Unlimited",
       "empty": "No promo codes found",
       "usageUnit": "uses",
       "currency": "SAR",
       "headers": {
+        "packages": "Packages",
+        "perUser": "Per client",
         "serial": "Serial",
         "id": "ID",
         "code": "Promo Code",
@@ -728,6 +733,12 @@
     "form": {
       "title": "Add Promo Code",
       "fields": {
+        "packages": "Allowed packages",
+        "packagesHint": "Leave empty for the code to work on every package",
+        "packagesError": "Couldn't load packages",
+        "packageCount": "{count} packages selected",
+        "perUser": "Uses per client",
+        "unlimited": "Unlimited",
         "code": "Promo Code",
         "discountType": "Discount Type",
         "percentage": "Percentage %",

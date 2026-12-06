@@ -23,7 +23,13 @@ export default async function CodesTableHeader() {
           {t("maxLimit")}
         </TableHead>
         <TableHead className="text-center font-semibold text-[#6A7282]">
+          {t("perUser")}
+        </TableHead>
+        <TableHead className="text-center font-semibold text-[#6A7282]">
           {t("usage")}
+        </TableHead>
+        <TableHead className="text-center font-semibold text-[#6A7282]">
+          {t("packages")}
         </TableHead>
         <TableHead className="text-center font-semibold text-[#6A7282]">
           {t("expiryDate")}

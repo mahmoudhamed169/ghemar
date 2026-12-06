@@ -765,10 +765,15 @@
       "expiredPromoCodes": "رموز منتهية"
     },
     "table": {
+      "allPackages": "كل الباقات",
+      "perUser": "{count} مرة لكل عميل",
+      "perUserUnlimited": "بلا حد",
       "empty": "لا توجد أكواد خصم",
       "usageUnit": "استخدام",
       "currency": "ريال",
       "headers": {
+        "packages": "الباقات",
+        "perUser": "لكل عميل",
         "serial": "الرقم التسلسلي",
         "id": "ID",
         "code": "كود الخصم",
@@ -783,6 +788,12 @@
     "form": {
       "title": "إضافة كود خصم",
       "fields": {
+        "packages": "الباقات المسموح بها",
+        "packagesHint": "اتركها فارغة ليعمل الكود على كل الباقات",
+        "packagesError": "تعذر تحميل الباقات",
+        "packageCount": "{count} باقة محددة",
+        "perUser": "عدد مرات الاستخدام لكل عميل",
+        "unlimited": "بلا حد",
         "code": "كود الخصم",
         "discountType": "نوع الخصم",
         "percentage": "نسبة مئوية %",

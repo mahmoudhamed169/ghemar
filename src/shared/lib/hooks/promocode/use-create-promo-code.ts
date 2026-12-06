@@ -8,13 +8,17 @@ export function useCreatePromoCode() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: CreatePromoCodeBody) => createPromoCodeAction(body),
+    mutationFn: async (body: CreatePromoCodeBody) => {
+      const res = await createPromoCodeAction(body);
+      if (!res.success) throw new Error(res.message);
+      return res;
+    },
     onSuccess: () => {
       toast.success("تم إضافة كود الخصم بنجاح");
       queryClient.invalidateQueries({ queryKey: ["promo-codes"] });
     },
-    onError: () => {
-      toast.error("حدث خطأ أثناء إضافة الكود، حاول مرة أخرى");
+    onError: (error) => {
+      toast.error(error.message || "حدث خطأ أثناء إضافة الكود، حاول مرة أخرى");
     },
   });
 }

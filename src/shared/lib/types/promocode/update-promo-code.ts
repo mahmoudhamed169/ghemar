@@ -10,6 +10,10 @@ export interface UpdatePromoCodeBody {
   usageLimit?: number | null;
   /** empty = all cities */
   applicableCities?: string[];
+  /** empty = every package */
+  applicablePackages?: string[];
+  /** uses per client, 0 = unlimited */
+  maxUsagePerUser?: number;
 }
 
 export interface UpdatePromoCodeResponse {
