@@ -4,7 +4,7 @@ import ReportsTableHeader from "./reports-table-header";
 import ReportsTableBody from "./reports-table-body";
 import Pagination from "@/shared/components/pagination";
 import { getInvoices } from "@/shared/lib/services/reports/get-invoices";
-import { InvoicesParams } from "@/shared/lib/types/reports/invoice";
+import { InvoicesParams, isPaymentStatusFilter } from "@/shared/lib/types/reports/invoice";
 
 interface SearchParams {
   page?: string;
@@ -34,10 +34,9 @@ export default async function ReportsTable({ searchParams }: ReportsTableProps) 
     status,
     fromDate: searchParams?.from || undefined,
     toDate: searchParams?.to || undefined,
-    paymentStatus:
-      searchParams?.paymentStatus === "paid" || searchParams?.paymentStatus === "unpaid"
-        ? searchParams.paymentStatus
-        : undefined,
+    paymentStatus: isPaymentStatusFilter(searchParams?.paymentStatus)
+      ? searchParams.paymentStatus
+      : undefined,
   };
 
   const { data: invoices, pagination } = await getInvoices(params);

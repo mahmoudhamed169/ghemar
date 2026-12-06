@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 import { getInvoices } from "@/shared/lib/services/reports/get-invoices";
+import { isPaymentStatusFilter } from "@/shared/lib/types/reports/invoice";
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
     const fromDate = searchParams.get("from") ?? undefined;
     const toDate = searchParams.get("to") ?? undefined;
     const ps = searchParams.get("paymentStatus");
-    const paymentStatus = ps === "paid" || ps === "unpaid" ? ps : undefined;
+    const paymentStatus = isPaymentStatusFilter(ps) ? ps : undefined;
 
     const data = await getInvoices({ page: 1, limit: 9999, search, status, fromDate, toDate, paymentStatus });
     return NextResponse.json(data);

@@ -1049,6 +1049,16 @@
   },
   "Reports": {
     "deferred": {
+      "cancelled": "Cancelled",
+      "cancelInvoice": "Cancel invoice",
+      "cancelTitle": "Cancel the deferred invoice",
+      "cancelBags": "The bags of the {packageName} package will be taken back from the client.",
+      "cancelCounts": "The invoice won't count as revenue, as money to collect, or as a subscription.",
+      "cancelLink": "The payment link will stop working.",
+      "cancelReason": "Reason",
+      "cancelReasonPlaceholder": "e.g. a test, or made by mistake",
+      "cancelConfirm": "Cancel invoice",
+      "cancelDone": "Invoice cancelled, {count} bags taken back",
       "addButton": "Add package, pay later",
       "dialogTitle": "Add a package, paid later",
       "dialogSubtitle": "The client gets the bags now and pays later through a payment link.",
@@ -1101,6 +1111,9 @@
       "overdue": "Overdue",
       "more": "More actions",
       "details": {
+        "cancelledAt": "Cancelled on",
+        "cancelReason": "Reason",
+        "bagsTakenBack": "Bags taken back",
         "title": "Deferred payment",
         "status": "Payment status",
         "dueDate": "Due date",
@@ -1127,6 +1140,7 @@
       "today": "today"
     },
     "filters": {
+      "paymentCancelled": "Cancelled (deferred)",
       "paymentStatus": "Payment status",
       "paymentAll": "All payment statuses",
       "paymentUnpaid": "Unpaid (deferred)",

@@ -1,7 +1,7 @@
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { Invoice, isUnpaidDeferred } from "@/shared/lib/types/reports/invoice";
+import { canCancelDeferred, Invoice, isUnpaidDeferred } from "@/shared/lib/types/reports/invoice";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
 import DeferredStatusBadge from "./deferred/deferred-status-badge";
 import DeferredRowActions from "./deferred/deferred-row-actions";
@@ -85,7 +85,12 @@ export default async function ReportsTableBody({
               <div className="flex flex-col items-center gap-1">
                 <span className="text-[11px] font-medium text-gray-500">{td("method")}</span>
                 <DeferredStatusBadge status={invoice.deferred!.status} paidVia={invoice.deferred!.paidVia} />
-                {dueDate && (
+                {invoice.deferred!.status === "cancelled" && invoice.deferred!.cancelReason && (
+                  <span className="text-[11px] text-gray-400 max-w-40 truncate" title={invoice.deferred!.cancelReason}>
+                    {invoice.deferred!.cancelReason}
+                  </span>
+                )}
+                {dueDate && invoice.deferred!.status !== "cancelled" && (
                   <span className={`text-[11px] whitespace-nowrap ${overdue ? "text-red-600 font-medium" : "text-gray-400"}`}>
                     {td("due", { date: formatRiyadhDate(dueDate, locale === "ar" ? "ar-SA" : "en-GB") ?? "" })}
                     {overdue && ` · ${td("overdue")}`}
@@ -98,10 +103,11 @@ export default async function ReportsTableBody({
           </TableCell>
           <TableCell className="text-center">
             <div className="flex items-center justify-center gap-1">
-              {unpaid && invoice.paymentLink && (
+              {isDeferred && (unpaid || canCancelDeferred(invoice)) && (
                 <DeferredRowActions
                   invoiceId={invoice._id}
-                  paymentLink={invoice.paymentLink}
+                  paymentLink={unpaid ? invoice.paymentLink : null}
+                  canCancel={canCancelDeferred(invoice)}
                   clientName={invoice.user?.name}
                   clientPhone={invoice.user?.phone}
                   packageName={getInvoicePackageName(invoice, "ar")}

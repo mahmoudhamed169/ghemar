@@ -1104,6 +1104,16 @@
   },
   "Reports": {
     "deferred": {
+      "cancelled": "ملغاة",
+      "cancelInvoice": "إلغاء الفاتورة",
+      "cancelTitle": "إلغاء الفاتورة الآجلة",
+      "cancelBags": "سيتم سحب أكياس باقة {packageName} من رصيد العميل.",
+      "cancelCounts": "الفاتورة لن تُحسب كإيراد ولا كمستحقات ولا كاشتراك في الباقة.",
+      "cancelLink": "رابط الدفع سيتوقف عن العمل.",
+      "cancelReason": "سبب الإلغاء",
+      "cancelReasonPlaceholder": "مثال: تجربة، أو أُنشئت بالخطأ",
+      "cancelConfirm": "إلغاء الفاتورة",
+      "cancelDone": "تم إلغاء الفاتورة وسحب {count} كيس من العميل",
       "addButton": "إضافة باقة بالدفع الآجل",
       "dialogTitle": "إضافة باقة بالدفع الآجل",
       "dialogSubtitle": "العميل يستلم الأكياس الآن ويدفع لاحقاً عبر رابط دفع.",
@@ -1156,6 +1166,9 @@
       "overdue": "متأخرة",
       "more": "إجراءات أخرى",
       "details": {
+        "cancelledAt": "تاريخ الإلغاء",
+        "cancelReason": "سبب الإلغاء",
+        "bagsTakenBack": "الأكياس المسحوبة",
         "title": "الدفع الآجل",
         "status": "حالة السداد",
         "dueDate": "تاريخ الاستحقاق",
@@ -1182,6 +1195,7 @@
       "today": "اليوم"
     },
     "filters": {
+      "paymentCancelled": "ملغاة (آجل)",
       "paymentStatus": "حالة السداد",
       "paymentAll": "كل حالات السداد",
       "paymentUnpaid": "غير مدفوعة (آجل)",

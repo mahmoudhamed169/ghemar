@@ -1,18 +1,30 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-/** «غير مدفوعة» (amber) or «مدفوعة» (green), + «يدوياً» when marked paid by hand */
+/** «غير مدفوعة» (amber), «مدفوعة» (green, + «يدوياً» when marked by hand) or «ملغاة» (gray) */
 export default function DeferredStatusBadge({
   status,
   paidVia,
   className,
 }: {
-  status: "unpaid" | "paid";
+  status: "unpaid" | "paid" | "cancelled";
   paidVia?: "link" | "manual";
   className?: string;
 }) {
   const t = useTranslations("Reports.deferred");
   const unpaid = status === "unpaid";
+  if (status === "cancelled") {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap bg-gray-200 text-gray-600 line-through decoration-gray-400/60",
+          className,
+        )}
+      >
+        {t("cancelled")}
+      </span>
+    );
+  }
   return (
     <span
       className={cn(

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Loader2, MoreVertical, RefreshCw } from "lucide-react";
+import { Ban, CheckCircle2, Loader2, MoreVertical, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  cancelDeferredInvoice,
   markInvoicePaid,
   renewPaymentLink,
 } from "@/shared/lib/actions/reports/deferred-invoice-actions";
@@ -23,17 +24,21 @@ import PaymentLinkButtons from "./payment-link-buttons";
 
 interface DeferredRowActionsProps {
   invoiceId: string;
-  paymentLink: string;
+  /** unpaid invoices only: copy / WhatsApp / new link / mark paid */
+  paymentLink?: string | null;
+  /** not paid through the link and no bag used yet */
+  canCancel: boolean;
   clientName?: string;
   clientPhone?: string;
   packageName: string;
   amount: number;
 }
 
-// Unpaid deferred invoice: copy / WhatsApp the link, make a new one, or mark it paid
+// Deferred invoice: copy / WhatsApp the link, make a new one, mark it paid, or cancel it
 export default function DeferredRowActions({
   invoiceId,
   paymentLink,
+  canCancel,
   clientName,
   clientPhone,
   packageName,
@@ -41,11 +46,14 @@ export default function DeferredRowActions({
 }: DeferredRowActionsProps) {
   const t = useTranslations("Reports.deferred");
   const router = useRouter();
-  const [dialog, setDialog] = useState<"renew" | "paid" | null>(null);
+  const [dialog, setDialog] = useState<"renew" | "paid" | "cancel" | null>(null);
   const [note, setNote] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  const run = (action: () => ReturnType<typeof renewPaymentLink>, done: string) =>
+  const run = (
+    action: () => ReturnType<typeof renewPaymentLink>,
+    done: string | ((res: Awaited<ReturnType<typeof renewPaymentLink>>) => string),
+  ) =>
     startTransition(async () => {
       try {
         const res = await action();
@@ -53,7 +61,7 @@ export default function DeferredRowActions({
           toast.error(res.message); // the server's Arabic message, as it is
           return;
         }
-        toast.success(done);
+        toast.success(typeof done === "string" ? done : done(res));
         setDialog(null);
         setNote("");
         router.refresh();
@@ -62,14 +70,18 @@ export default function DeferredRowActions({
       }
     });
 
+  if (!paymentLink && !canCancel) return null;
+
   return (
     <>
-      <PaymentLinkButtons
-        compact
-        link={paymentLink}
-        phone={clientPhone}
-        whatsappText={deferredWhatsappText({ name: clientName, packageName, amount, link: paymentLink })}
-      />
+      {paymentLink && (
+        <PaymentLinkButtons
+          compact
+          link={paymentLink}
+          phone={clientPhone}
+          whatsappText={deferredWhatsappText({ name: clientName, packageName, amount, link: paymentLink })}
+        />
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -78,14 +90,27 @@ export default function DeferredRowActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setDialog("renew")} className="gap-2">
-            <RefreshCw size={14} />
-            {t("newLink")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setDialog("paid")} className="gap-2">
-            <CheckCircle2 size={14} />
-            {t("markPaid")}
-          </DropdownMenuItem>
+          {paymentLink && (
+            <>
+              <DropdownMenuItem onSelect={() => { setNote(""); setDialog("renew"); }} className="gap-2">
+                <RefreshCw size={14} />
+                {t("newLink")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => { setNote(""); setDialog("paid"); }} className="gap-2">
+                <CheckCircle2 size={14} />
+                {t("markPaid")}
+              </DropdownMenuItem>
+            </>
+          )}
+          {canCancel && (
+            <DropdownMenuItem
+              onSelect={() => { setNote(""); setDialog("cancel"); }}
+              className="gap-2 text-red-600 focus:text-red-700 focus:bg-red-50"
+            >
+              <Ban size={14} />
+              {t("cancelInvoice")}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -93,12 +118,29 @@ export default function DeferredRowActions({
         <DialogContent className="sm:max-w-[400px] rounded-2xl p-6" dir="rtl">
           <DialogHeader>
             <DialogTitle className="text-right mt-2">
-              {dialog === "renew" ? t("newLink") : t("markPaidTitle")}
+              {dialog === "renew" ? t("newLink") : dialog === "cancel" ? t("cancelTitle") : t("markPaidTitle")}
             </DialogTitle>
           </DialogHeader>
 
           {dialog === "renew" ? (
             <p className="text-sm text-gray-600 leading-relaxed">{t("newLinkConfirm")}</p>
+          ) : dialog === "cancel" ? (
+            <div className="flex flex-col gap-2">
+              <ul className="list-disc ps-5 text-sm text-gray-600 leading-relaxed space-y-1">
+                <li>{t("cancelBags", { packageName })}</li>
+                <li>{t("cancelCounts")}</li>
+                {paymentLink && <li>{t("cancelLink")}</li>}
+              </ul>
+              <label className="text-xs text-gray-500 mt-1">
+                {t("cancelReason")} {t("optional")}
+              </label>
+              <Textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={t("cancelReasonPlaceholder")}
+                className="min-h-16"
+              />
+            </div>
           ) : (
             <div className="flex flex-col gap-2">
               <p className="text-sm text-gray-600 leading-relaxed">{t("markPaidHint")}</p>
@@ -120,14 +162,23 @@ export default function DeferredRowActions({
               onClick={() =>
                 dialog === "renew"
                   ? run(() => renewPaymentLink(invoiceId), t("newLinkDone"))
-                  : run(() => markInvoicePaid(invoiceId, note), t("markPaidDone"))
+                  : dialog === "cancel"
+                    ? run(
+                        () => cancelDeferredInvoice(invoiceId, note),
+                        (res) => t("cancelDone", { count: res.success ? (res.data.deferred?.bagsTakenBack ?? 0) : 0 }),
+                      )
+                    : run(() => markInvoicePaid(invoiceId, note), t("markPaidDone"))
               }
-              className="flex-1 h-11 bg-[#0C6175] hover:bg-[#097188] text-white rounded-xl"
+              className={`flex-1 h-11 text-white rounded-xl ${
+                dialog === "cancel" ? "bg-red-600 hover:bg-red-700" : "bg-[#0C6175] hover:bg-[#097188]"
+              }`}
             >
               {isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : dialog === "renew" ? (
                 t("continue")
+              ) : dialog === "cancel" ? (
+                t("cancelConfirm")
               ) : (
                 t("markPaidConfirm")
               )}

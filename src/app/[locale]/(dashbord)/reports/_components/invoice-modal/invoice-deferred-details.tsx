@@ -27,6 +27,10 @@ export default function InvoiceDeferredDetails({ invoice }: { invoice: InvoiceDa
   const dateLocale = locale === "ar" ? "ar-SA" : "en-GB";
   const unpaid = d.status === "unpaid";
   const overdue = !!d.overdue;
+  const cancelled = d.status === "cancelled";
+  const cancelledAt = d.cancelledAt
+    ? `${formatRiyadhDate(d.cancelledAt, dateLocale) ?? ""} ${formatRiyadhTime(d.cancelledAt, dateLocale) ?? ""}`.trim()
+    : undefined;
   const paidAt = d.paidAt
     ? `${formatRiyadhDate(d.paidAt, dateLocale) ?? ""} ${formatRiyadhTime(d.paidAt, dateLocale) ?? ""}`.trim()
     : undefined;
@@ -50,7 +54,17 @@ export default function InvoiceDeferredDetails({ invoice }: { invoice: InvoiceDa
           }
         />
         <Row label={t("details.note")} value={d.note} />
-        {!unpaid && (
+        {cancelled && (
+          <>
+            <Row label={t("details.cancelledAt")} value={cancelledAt} />
+            <Row label={t("details.cancelReason")} value={d.cancelReason} />
+            <Row
+              label={t("details.bagsTakenBack")}
+              value={d.bagsTakenBack !== undefined ? String(d.bagsTakenBack) : undefined}
+            />
+          </>
+        )}
+        {!unpaid && !cancelled && (
           <>
             <Row
               label={t("details.paidVia")}
