@@ -1,7 +1,15 @@
+import { getTranslations } from "next-intl/server";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { ActivationCode } from "@/shared/lib/types/bags/activation-code";
+import {
+  ActivationCode,
+  codePackages,
+  codeRules,
+  codeUseCount,
+} from "@/shared/lib/types/bags/activation-code";
 import ActivationCodePrintButton from "./activation-code-print-button";
+import CodeUsagesButton from "./code-usages-button";
 import DeleteUnusedButton from "./delete-unused-button";
+import EditCodeRulesButton from "./edit-code-rules-button";
 import { formatRiyadhDate, formatRiyadhTime } from "@/shared/lib/utils/riyadh-time";
 
 function formatDate(dateStr: string) {
@@ -14,14 +22,22 @@ interface ActivationCodesTableBodyProps {
   codes: ActivationCode[];
 }
 
-export default function ActivationCodesTableBody({
+const STATUS_STYLE = {
+  full: "bg-gray-100 text-gray-600",
+  partial: "bg-amber-50 text-amber-700",
+  available: "bg-green-100 text-green-700",
+} as const;
+
+export default async function ActivationCodesTableBody({
   codes,
 }: ActivationCodesTableBodyProps) {
+  const t = await getTranslations("Bags.codes");
+
   if (!codes?.length) {
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={9} className="text-center py-16 text-gray-400">
+          <TableCell colSpan={10} className="text-center py-16 text-gray-400">
             لا توجد أكواد تفعيل
           </TableCell>
         </TableRow>
@@ -35,6 +51,16 @@ export default function ActivationCodesTableBody({
         const { date, time } = formatDate(item.createdAt);
         const used = item.usedAt ? formatDate(item.usedAt) : null;
         const printed = item.lastPrintedAt ? formatDate(item.lastPrintedAt) : null;
+        const packages = codePackages(item);
+        const rules = codeRules(item);
+        const useCount = codeUseCount(item);
+        const status = item.isUsed ? "full" : useCount > 0 ? "partial" : "available";
+        const statusLabel = {
+          full: t("statusFull"),
+          partial: t("statusPartial"),
+          available: t("statusAvailable"),
+        }[status];
+        const firstClient = item.usedBy ?? item.usages?.[0]?.userId ?? null;
         return (
         <TableRow
           key={item._id}
@@ -45,21 +71,44 @@ export default function ActivationCodesTableBody({
             {item.code}
           </TableCell>
 
-          {/* Package */}
+          {/* Packages */}
           <TableCell className="text-center text-sm">
-            {item.packageId?.name ?? "—"}
+            {packages.length ? (
+              <div className="flex flex-wrap items-center justify-center gap-1 max-w-56 mx-auto">
+                {packages.map((p) => (
+                  <span
+                    key={p._id}
+                    className="inline-flex px-2 py-0.5 rounded-md bg-[#0C6175]/8 text-[#0C6175] text-xs"
+                  >
+                    {p.nameAr || p.name}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              "—"
+            )}
+          </TableCell>
+
+          {/* Usage */}
+          <TableCell className="text-center">
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-sm font-medium tabular-nums" dir="ltr">
+                {useCount} / {rules.maxUses === 0 ? "∞" : rules.maxUses}
+              </span>
+              <span className="text-xs text-gray-400">
+                {rules.maxUsesPerUser === 0
+                  ? t("perUserUnlimited")
+                  : t("perUser", { count: rules.maxUsesPerUser })}
+              </span>
+            </div>
           </TableCell>
 
           {/* Status */}
           <TableCell className="text-center">
             <span
-              className={
-                item.isUsed
-                  ? "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600"
-                  : "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700"
-              }
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_STYLE[status]}`}
             >
-              {item.isUsed ? "مستخدم" : "متاح"}
+              {statusLabel}
             </span>
           </TableCell>
 
@@ -70,10 +119,13 @@ export default function ActivationCodesTableBody({
 
           {/* Used By */}
           <TableCell className="text-center">
-            {item.usedBy ? (
+            {firstClient ? (
               <div className="flex flex-col items-center gap-0.5">
-                <span className="font-medium text-sm">{item.usedBy.name}</span>
-                <span className="text-xs text-gray-400">{item.usedBy.phone}</span>
+                <span className="font-medium text-sm">{firstClient.name}</span>
+                <span className="text-xs text-gray-400">{firstClient.phone}</span>
+                {(item.usages?.length ?? 0) > 1 && (
+                  <CodeUsagesButton code={item.code} usages={item.usages!} />
+                )}
               </div>
             ) : (
               <span className="text-gray-300 text-sm">—</span>
@@ -116,7 +168,13 @@ export default function ActivationCodesTableBody({
           <TableCell className="text-center">
             <div className="flex items-center justify-center gap-2">
               <ActivationCodePrintButton code={item.code} />
-              {!item.isUsed && (
+              <EditCodeRulesButton
+                target={{ kind: "code", id: item._id, code: item.code, useCount }}
+                initial={rules}
+                knownPackages={packages}
+                compact
+              />
+              {useCount === 0 && (
                 <DeleteUnusedButton type="package" ids={[item._id]} compact label="حذف الكود" />
               )}
             </div>

@@ -10,8 +10,10 @@ import {
 } from "@/components/ui/table";
 import { getBatches } from "@/shared/lib/services/bags/get-batches";
 import { formatRiyadhDate, formatRiyadhTime } from "@/shared/lib/utils/riyadh-time";
+import { getTranslations } from "next-intl/server";
 import BatchPrintButton from "./batch-print-button";
 import DeleteUnusedButton from "./delete-unused-button";
+import EditCodeRulesButton from "./edit-code-rules-button";
 
 const HEADERS = [
   "الدفعة",
@@ -27,6 +29,7 @@ const HEADERS = [
 // Every generation run is kept here so it can be printed again later
 export default async function BatchesTable() {
   const batches = await getBatches();
+  const t = await getTranslations("Bags.codes");
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-5 space-y-4">
@@ -59,7 +62,14 @@ export default async function BatchesTable() {
                   time: formatRiyadhTime(b.createdAt, "ar-SA") ?? "",
                 };
                 const isPackage = b.type === "package";
-                const pkgName = b.packageId?.nameAr || b.packageId?.name;
+                // package batches: every package of the batch (older ones: packageId only)
+                const packages = b.packageIds?.length
+                  ? b.packageIds
+                  : b.packageId?._id
+                    ? [{ _id: b.packageId._id, name: b.packageId.name ?? "", nameAr: b.packageId.nameAr }]
+                    : [];
+                const maxUses = b.maxUses ?? 1;
+                const maxUsesPerUser = b.maxUsesPerUser ?? 1;
                 const listHref = isPackage
                   ? `?type=package${b.packageId?._id ? `&packageId=${b.packageId._id}` : ""}`
                   : `?type=single&batchId=${encodeURIComponent(b.batchId)}`;
@@ -85,7 +95,27 @@ export default async function BatchesTable() {
                           {isPackage ? <Package size={14} /> : <Tag size={14} />}
                           {isPackage ? "أكواد باكيج" : "باركود فردي"}
                         </span>
-                        {pkgName && <span className="text-xs text-gray-400">{pkgName}</span>}
+                        {isPackage && packages.length > 0 && (
+                          <div className="flex flex-wrap justify-center gap-1 max-w-56">
+                            {packages.map((p) => (
+                              <span
+                                key={p._id}
+                                className="inline-flex px-2 py-0.5 rounded-md bg-[#0C6175]/8 text-[#0C6175] text-xs"
+                              >
+                                {p.nameAr || p.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {isPackage && (
+                          <span className="text-[11px] text-gray-400">
+                            {t("limitPerCode", { max: maxUses === 0 ? t("unlimitedShort") : maxUses })}
+                            {" · "}
+                            {maxUsesPerUser === 0
+                              ? t("perUserUnlimited")
+                              : t("perUser", { count: maxUsesPerUser })}
+                          </span>
+                        )}
                       </div>
                     </TableCell>
 
@@ -99,9 +129,16 @@ export default async function BatchesTable() {
                     <TableCell className="text-center font-medium">{b.count}</TableCell>
 
                     <TableCell className="text-center">
-                      <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                        {b.usedCount}
-                      </span>
+                      <div className="flex flex-col items-center gap-0.5">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                          {b.usedCount}
+                        </span>
+                        {isPackage && (b.useCount ?? 0) > b.usedCount && (
+                          <span className="text-[11px] text-gray-400">
+                            {t("usesTotal", { used: b.useCount ?? 0 })}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
 
                     <TableCell className="text-center">
@@ -133,6 +170,17 @@ export default async function BatchesTable() {
                           count={b.count}
                           unusedCount={b.unusedCount}
                         />
+                        {isPackage && (
+                          <EditCodeRulesButton
+                            target={{ kind: "batch", batchId: b.batchId, count: b.count }}
+                            initial={{
+                              packageIds: packages.map((p) => p._id),
+                              maxUses,
+                              maxUsesPerUser,
+                            }}
+                            knownPackages={packages}
+                          />
+                        )}
                         {b.unusedCount > 0 && (
                           <DeleteUnusedButton
                             type={b.type}
