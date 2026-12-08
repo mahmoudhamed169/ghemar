@@ -6,7 +6,7 @@ import OrdersStats from "./_components/orders-stats";
 import OrdersFilters from "./_components/orders-filter";
 import OrdersStageFilter from "./_components/orders-stage-filter";
 import OrdersStageCounts from "./_components/orders-stage-counts";
-import { stageOfStatus } from "@/shared/lib/utils/order-stages";
+import { scheduleKindOfStage } from "@/shared/lib/utils/order-stages";
 import StatsRowSkeleton from "@/shared/components/stats/stats-row-skeleton";
 
 interface Props {
@@ -26,7 +26,10 @@ export default async function OrdersPage({ searchParams }: Props) {
   const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash, currentBranchId, currentOrderId, currentLate } =
     parseOrdersSearchParams(await searchParams);
 
+  const groupByDay = scheduleKindOfStage(currentStage, currentStatus);
+
   const { data: orders, pagination } = await getOrders({
+    sort: groupByDay === "pickup" ? "pickupTime" : undefined,
     page: currentPage,
     search: currentSearch,
     status: currentStatus,
@@ -64,9 +67,7 @@ export default async function OrdersPage({ searchParams }: Props) {
         page={currentPage}
         pageSize={pageSize}
         totalPages={totalPages}
-        groupByDeliveryDay={
-          (currentStage ?? stageOfStatus(typeof currentStatus === "string" ? currentStatus : undefined)) === "return"
-        }
+        groupByDay={groupByDay}
       />
     </>
   );

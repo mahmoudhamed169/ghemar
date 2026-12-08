@@ -1,4 +1,29 @@
 {
+  "Schedule": {
+    "title": "جدول المواعيد",
+    "subtitle": "الاستلامات والتسليمات يوم بيوم، مرتبة على الساعة",
+    "today": "اليوم",
+    "todayWith": "اليوم — {date}",
+    "tomorrowWith": "بكرة — {date}",
+    "prevWeek": "الأسبوع السابق",
+    "nextWeek": "الأسبوع التالي",
+    "pickups": "استلام",
+    "deliveries": "تسليم",
+    "time": "الموعد",
+    "now": "الآن",
+    "lateCount": "متأخر: {count}",
+    "daySummary": "{pickups} استلام · {deliveries} تسليم · {open} متبقي",
+    "emptyDay": "لا توجد مواعيد في هذا اليوم",
+    "unscheduled": "طلبات استلام بدون موعد ({count})",
+    "openOnly": "يعرض الطلبات المفتوحة فقط. الطلبات المنتهية ستظهر بعد تحديث السيرفر.",
+    "openOrder": "فتح الطلب",
+    "noDriver": "بدون سائق",
+    "pickedUp": "تم الاستلام",
+    "delivered": "تم التسليم",
+    "cancelled": "ملغي",
+    "express": "مستعجل",
+    "bags": "{count, plural, one {كيس واحد} two {كيسان} few {# أكياس} many {# كيساً} other {# كيس}}"
+  },
   "clientName": {
     "missingEn": "ناقص الاسم الإنجليزي",
     "missingAr": "ناقص الاسم العربي"
@@ -234,6 +259,7 @@
     }
   },
   "sidebar": {
+    "schedule": "جدول المواعيد",
     "lateOrdersBadge": "طلبات متأخرة: {count}",
     "analyticsPunctuality": "التزام السائقين بالمواعيد",
     "analyticsSubscriptions": "الاشتراكات حسب المنطقة",
@@ -474,6 +500,7 @@
       "narrow": "تحديد حالة:",
       "clearStatus": "كل حالات المرحلة",
       "days": {
+        "noPickupSlot": "لم يُحدد موعد الاستلام بعد",
         "today": "اليوم — {date}",
         "tomorrow": "بكرة — {date}",
         "overdue": "متأخرة — {date}",

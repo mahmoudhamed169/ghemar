@@ -6,7 +6,7 @@ import OrdersFilters from "@/app/[locale]/(dashbord)/orders/_components/orders-f
 import { Suspense } from "react";
 import OrdersStageFilter from "@/app/[locale]/(dashbord)/orders/_components/orders-stage-filter";
 import OrdersStageCounts from "@/app/[locale]/(dashbord)/orders/_components/orders-stage-counts";
-import { stageOfStatus } from "@/shared/lib/utils/order-stages";
+import { scheduleKindOfStage } from "@/shared/lib/utils/order-stages";
 import OrdersLiveRefresher from "@/app/[locale]/(dashbord)/orders/_components/orders-live-refresher";
 import AutoRefresh from "@/shared/components/auto-refresh";
 
@@ -28,7 +28,10 @@ export default async function CustomerOrdersPage({ params, searchParams }: Props
   const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash } =
     parseOrdersSearchParams(resolved);
 
+  const groupByDay = scheduleKindOfStage(currentStage, currentStatus);
+
   const { data: orders, pagination } = await getOrders({
+    sort: groupByDay === "pickup" ? "pickupTime" : undefined,
     page: currentPage,
     search: currentSearch,
     status: currentStatus,
@@ -62,9 +65,7 @@ export default async function CustomerOrdersPage({ params, searchParams }: Props
         page={currentPage}
         pageSize={pageSize}
         totalPages={totalPages}
-        groupByDeliveryDay={
-          (currentStage ?? stageOfStatus(typeof currentStatus === "string" ? currentStatus : undefined)) === "return"
-        }
+        groupByDay={groupByDay}
       />
     </main>
   );
