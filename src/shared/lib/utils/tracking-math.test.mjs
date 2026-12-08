@@ -9,6 +9,7 @@ import {
   lateRateTone,
   choroplethColor,
   CHOROPLETH_COLORS,
+  circleRadius,
   minutesSince,
 } from "./tracking-math.ts";
 
@@ -65,4 +66,11 @@ test("minutes since lateSince", () => {
   assert.equal(minutesSince("2026-12-08T15:00:00Z", now), 35);
   assert.equal(minutesSince("2026-12-08T16:00:00Z", now), 0);
   assert.equal(minutesSince(null, now), null);
+});
+
+test("district circle radius: 8px to 30px, area follows the count", () => {
+  assert.equal(circleRadius(0, 40), 8);
+  assert.equal(circleRadius(40, 40), 30);
+  assert.equal(circleRadius(10, 40), 19);
+  assert.equal(circleRadius(5, 0), 8);
 });

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { getTranslations, getLocale } from "next-intl/server";
-import { CalendarClock, ShoppingBag } from "lucide-react";
+import { CalendarClock, Package, ShoppingBag } from "lucide-react";
 import {
   formatRiyadhDate,
   formatRiyadhTime,
@@ -26,6 +26,7 @@ import { Order } from "@/shared/lib/types/orders/order";
 import OrderSortAction from "./order-sort-action";
 import DriverVisibilityBadge from "./driver-visibility-badge";
 import ClientName from "@/shared/components/client-name";
+import OrderClientNote from "./order-client-note";
 import {
   DeliverySlotText,
   DeliveryStateBadge,
@@ -148,6 +149,18 @@ export default async function OrdersTableBody({ orders, offset, groupByDeliveryD
                     {order.bagsDifferenceCount}
                   </span>
                 )}
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {order.bagCount > 0 && (
+                  <span
+                    className="inline-flex items-center gap-1 bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full font-semibold shrink-0"
+                    title={t("bag_count_title")}
+                  >
+                    <Package className="w-3.5 h-3.5" />
+                    {t("bag_count_chip", { count: order.bagCount })}
+                  </span>
+                )}
+                <OrderClientNote order={order} />
               </div>
               <LateBadge order={deliveryOrder} />
             </div>

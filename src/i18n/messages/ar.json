@@ -40,6 +40,13 @@
       "close": "إغلاق"
     },
     "subscriptions": {
+      "spellings": "مكتوب أيضاً: {list}",
+      "noDistrictLocations": "لا توجد مواقع للأحياء في هذه الفترة",
+      "currency": "ر.س",
+      "district": "الحي",
+      "byZone": "حسب منطقة الفرع",
+      "byDistrict": "حسب الحي",
+      "groupBy": "التجميع",
       "title": "الاشتراكات حسب المنطقة",
       "total": "إجمالي الاشتراكات: {count}",
       "note": "الاشتراك = أي دفع باقة مكتمل. الفواتير الآجلة الملغاة لا تُحسب.",
@@ -434,6 +441,16 @@
     }
   },
   "orders": {
+    "clientNote": {
+      "badge": "ملاحظة العميل",
+      "open": "اقرأ ملاحظة العميل",
+      "title": "ملاحظات العميل",
+      "source": {
+        "instructions": "تعليمات خاصة",
+        "pickup": "ملاحظة الاستلام",
+        "address": "ملاحظة العنوان"
+      }
+    },
     "task_types": {
       "pickup": "الاستلام من العميل",
       "laundry_dropoff": "التسليم للمغسلة",
@@ -502,6 +519,8 @@
       "problem_reported": "تم الإبلاغ عن مشكلة"
     },
     "table": {
+      "bag_count_title": "عدد الأكياس التي سيستخدمها الطلب",
+      "bag_count_chip": "{count, plural, one {كيس واحد} two {كيسان} few {# أكياس} many {# كيساً} other {# كيس}}",
       "serial": "الرقم التسلسلي",
       "order_number": "رقم الطلب",
       "pickup_date": "موعد الاستلام",

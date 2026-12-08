@@ -8,14 +8,24 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import SaudiRiyalIcon from "@/shared/components/saudi-riyal-icon";
 import { escapeHtml, useLeafletMap } from "@/shared/components/map/use-leaflet-map";
 import { useSubscriptionsByArea } from "@/shared/lib/hooks/analytics/use-analytics";
-import { AreaSubscriptions } from "@/shared/lib/types/analytics/analytics";
+import { AreaSubscriptions, SubscriptionsGroupBy } from "@/shared/lib/types/analytics/analytics";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
 import { formatNumber } from "@/shared/lib/utils/format-duration";
-import { CHOROPLETH_COLORS, choroplethColor, lastDaysRange } from "@/shared/lib/utils/tracking-math";
-import { CitySelect, LoadError, PeriodDays, PeriodPresets } from "../../_components/analytics-filters";
+import { CHOROPLETH_COLORS, choroplethColor, circleRadius, lastDaysRange } from "@/shared/lib/utils/tracking-math";
+import { CitySelect, Field, LoadError, PeriodDays, PeriodPresets } from "../../_components/analytics-filters";
+
+const GROUP_BY_OPTIONS: SubscriptionsGroupBy[] = ["district", "zone"];
 
 function hasPolygon(area: AreaSubscriptions) {
   return !!area.areaCode && (area.polygon?.coordinates?.[0]?.length ?? 0) >= 3;
+}
+
+function hasCenter(area: AreaSubscriptions): area is AreaSubscriptions & { center: { lat: number; lng: number } } {
+  return Number.isFinite(area.center?.lat) && Number.isFinite(area.center?.lng);
+}
+
+function isOnMap(area: AreaSubscriptions) {
+  return hasCenter(area) || hasPolygon(area);
 }
 
 export default function SubscriptionsByArea() {
@@ -27,24 +37,35 @@ export default function SubscriptionsByArea() {
   // fixed when the period is picked, so the query key doesn't move with the clock
   const [range, setRange] = useState(() => lastDaysRange(30));
   const [cityId, setCityId] = useState("");
+  const [groupBy, setGroupBy] = useState<SubscriptionsGroupBy>("district");
 
   const { data, isLoading, isFetching, isError, refetch } = useSubscriptionsByArea({
     ...range,
     ...(cityId && { cityId }),
+    groupBy,
   });
   const result = data?.data;
   const total = result?.totalSubscriptions ?? 0;
+  // what the shown data is grouped by: the last response, while the next one loads
+  const mode: SubscriptionsGroupBy = result ? (result.groupBy ?? "zone") : groupBy;
 
   const areaLabel = (area: AreaSubscriptions) =>
     !area.areaCode
       ? t("unknownArea")
       : (locale === "ar" ? area.areaNameAr || area.areaName : area.areaName || area.areaNameAr) ?? area.areaCode;
 
+  /** the other spellings clients wrote for this district, for the name's tooltip */
+  const otherSpellings = (area: AreaSubscriptions) => {
+    const label = areaLabel(area);
+    return (area.spellings ?? []).filter((s) => s && s !== label);
+  };
+
   const rows = useMemo(
     () => [...(result?.areas ?? [])].sort((a, b) => b.subscriptions - a.subscriptions),
     [result],
   );
-  const max = Math.max(0, ...rows.filter(hasPolygon).map((a) => a.subscriptions));
+  const max = Math.max(0, ...rows.filter(isOnMap).map((a) => a.subscriptions));
+  const noLocations = mode === "district" && !!result && !isLoading && !rows.some(hasCenter);
 
   // ── choropleth ──
   const containerRef = useRef<HTMLDivElement>(null);
@@ -58,8 +79,30 @@ export default function SubscriptionsByArea() {
     const layer = layerRef.current;
     layer.clearLayers();
 
-    const shapes: Leaflet.GeoJSON[] = [];
+    const shapes: Leaflet.Layer[] = [];
     for (const area of rows) {
+      // district mode: a circle at the district's center. rows are biggest first, so small circles end up on top
+      if (hasCenter(area)) {
+        const circle = L.circleMarker([area.center.lat, area.center.lng], {
+          radius: circleRadius(area.subscriptions, max),
+          color: "#0C6175",
+          weight: 1.5,
+          fillColor: choroplethColor(area.subscriptions, max),
+          fillOpacity: 0.8,
+        });
+        circle.bindTooltip(
+          `<div style="line-height:1.5;text-align:start" dir="${locale === "ar" ? "rtl" : "ltr"}">` +
+            `<b>${escapeHtml(areaLabel(area))}</b><br/>` +
+            `${escapeHtml(t("subscriptions"))}: <b>${formatNumber(area.subscriptions, locale)}</b><br/>` +
+            `${escapeHtml(t("uniqueClients"))}: <b>${formatNumber(area.uniqueClients, locale)}</b><br/>` +
+            `${escapeHtml(t("amount"))}: <b>${formatNumber(area.amount, locale, 2)}</b> ${escapeHtml(t("currency"))}` +
+            `</div>`,
+          { direction: "top", offset: [0, -4] },
+        );
+        circle.addTo(layer);
+        shapes.push(circle);
+        continue;
+      }
       if (!hasPolygon(area)) continue;
       const shape = L.geoJSON(area.polygon as GeoJSON.Polygon, {
         style: {
@@ -79,7 +122,7 @@ export default function SubscriptionsByArea() {
     }
     if (shapes.length) {
       const bounds = L.featureGroup(shapes).getBounds();
-      map.fitBounds(bounds, { padding: [24, 24] });
+      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
     }
     // areaLabel only depends on locale and t
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,6 +139,25 @@ export default function SubscriptionsByArea() {
           }}
         />
         <CitySelect value={cityId} onChange={setCityId} />
+        <Field label={t("groupBy")}>
+          <div className="flex gap-1.5" role="group" aria-label={t("groupBy")}>
+            {GROUP_BY_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={groupBy === option}
+                onClick={() => setGroupBy(option)}
+                className={`h-11 px-4 rounded-lg border text-sm font-semibold transition-colors ${
+                  groupBy === option
+                    ? "bg-[#0C6175] border-[#0C6175] text-white"
+                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {t(option === "district" ? "byDistrict" : "byZone")}
+              </button>
+            ))}
+          </div>
+        </Field>
         <div className="sm:ms-auto text-sm text-end space-y-0.5">
           <p className="font-bold text-lg tabular-nums">{t("total", { count: formatNumber(total, locale) })}</p>
           {result && (
@@ -116,6 +178,14 @@ export default function SubscriptionsByArea() {
         {(isLoading || isFetching) && (
           <Loader2 className="absolute top-3 end-3 z-[1000] animate-spin text-[#0C6175]" />
         )}
+        {noLocations && (
+          <div className="absolute inset-0 z-[999] flex items-center justify-center bg-white/85">
+            <p className="text-gray-500 font-medium inline-flex items-center gap-2">
+              <Info size={16} />
+              {t("noDistrictLocations")}
+            </p>
+          </div>
+        )}
         <div className="absolute bottom-3 start-3 z-[1000] bg-white/95 rounded-xl shadow px-3 py-2 text-xs text-gray-600">
           <div className="flex" dir="ltr">
             {CHOROPLETH_COLORS.map((c) => (
@@ -134,7 +204,7 @@ export default function SubscriptionsByArea() {
           <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
-                <TableHead className="text-start font-semibold text-[#6A7282]">{t("area")}</TableHead>
+                <TableHead className="text-start font-semibold text-[#6A7282]">{t(mode === "district" ? "district" : "area")}</TableHead>
                 <TableHead className="text-center font-semibold text-[#6A7282]">{t("subscriptions")}</TableHead>
                 <TableHead className="text-center font-semibold text-[#6A7282]">{t("uniqueClients")}</TableHead>
                 <TableHead className="text-center font-semibold text-[#6A7282]">{t("amount")}</TableHead>
@@ -151,6 +221,7 @@ export default function SubscriptionsByArea() {
               )}
               {rows.map((area) => {
                 const share = total ? (area.subscriptions / total) * 100 : 0;
+                const spellings = otherSpellings(area);
                 return (
                   <TableRow key={area.areaCode ?? "unknown"}>
                     <TableCell className="font-medium">
@@ -158,10 +229,19 @@ export default function SubscriptionsByArea() {
                         <span
                           className="w-3 h-3 rounded-sm border border-gray-200"
                           style={{
-                            background: hasPolygon(area) ? choroplethColor(area.subscriptions, max) : "transparent",
+                            background: isOnMap(area) ? choroplethColor(area.subscriptions, max) : "transparent",
                           }}
                         />
-                        {areaLabel(area)}
+                        {spellings.length ? (
+                          <span
+                            className="underline decoration-dotted decoration-gray-400 underline-offset-4 cursor-help"
+                            title={t("spellings", { list: spellings.join(locale === "ar" ? "، " : ", ") })}
+                          >
+                            {areaLabel(area)}
+                          </span>
+                        ) : (
+                          areaLabel(area)
+                        )}
                         {area.cityName && <span className="text-xs text-gray-400">· {area.cityName}</span>}
                       </span>
                     </TableCell>

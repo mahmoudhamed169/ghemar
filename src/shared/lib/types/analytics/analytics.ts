@@ -33,8 +33,10 @@ export interface GeoPolygon {
   coordinates: number[][][];
 }
 
+export type SubscriptionsGroupBy = "district" | "zone";
+
 export interface AreaSubscriptions {
-  /** null = the payments whose area is unknown */
+  /** null = the payments whose area is unknown. In district mode: the district key ("النرجس") */
   areaCode: string | null;
   areaName: string | null;
   areaNameAr: string | null;
@@ -44,6 +46,10 @@ export interface AreaSubscriptions {
   subscriptions: number;
   uniqueClients: number;
   amount: number;
+  /** district mode: where the district's clients are; null when none has a location */
+  center?: { lat: number; lng: number } | null;
+  /** district mode: the client-written spellings merged into this district */
+  spellings?: string[];
 }
 
 export interface SubscriptionsByAreaResponse {
@@ -53,6 +59,7 @@ export interface SubscriptionsByAreaResponse {
     to: string;
     totalSubscriptions: number;
     areas: AreaSubscriptions[];
+    groupBy?: SubscriptionsGroupBy;
   };
 }
 

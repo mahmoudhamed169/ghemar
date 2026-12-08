@@ -6,6 +6,7 @@ import {
   ClientLocationsResponse,
   DriverPunctualityResponse,
   SubscriptionsByAreaResponse,
+  SubscriptionsGroupBy,
 } from "@/shared/lib/types/analytics/analytics";
 
 export function useClientLocations(params: {
@@ -26,7 +27,12 @@ export function useClientLocations(params: {
   });
 }
 
-export function useSubscriptionsByArea(params: { from: string; to: string; cityId?: string }) {
+export function useSubscriptionsByArea(params: {
+  from: string;
+  to: string;
+  cityId?: string;
+  groupBy?: SubscriptionsGroupBy;
+}) {
   return useQuery({
     queryKey: ["subscriptions-by-area", params],
     queryFn: () => adminGet<SubscriptionsByAreaResponse>("analytics/subscriptions-by-area", params),

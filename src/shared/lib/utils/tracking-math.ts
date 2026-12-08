@@ -90,3 +90,9 @@ export function minutesSince(since: string | null | undefined, now: number) {
   if (isNaN(t)) return null;
   return Math.max(0, Math.floor((now - t) / 60000));
 }
+
+/** A district circle's radius in px: 8 for none, 30 for the biggest. Its area follows the count. */
+export function circleRadius(value: number, max: number, min = 8, top = 30) {
+  if (max <= 0 || value <= 0) return min;
+  return min + (top - min) * Math.sqrt(Math.min(value, max) / max);
+}
