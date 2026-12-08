@@ -1,6 +1,7 @@
 "use client";
 import { useSession } from "next-auth/react";
 import NavItem from "./nav-item";
+import LateOrdersBadge from "./late-orders-badge";
 import { navItems } from "./nav-items";
 import { checkIsSuperAdmin } from "@/shared/lib/utils/is-super-admin";
 import { useRealtimeNotifications } from "@/shared/providers/components/realtime-notifications-provider";
@@ -30,6 +31,7 @@ export default function NavList({ onClose }: NavListProps) {
           key={item.href}
           {...item}
           badge={item.href === "/alerts" ? unreadCount : undefined}
+          extra={item.href === "/orders" ? <LateOrdersBadge onClick={onClose} /> : undefined}
           onClose={onClose}
         />
       ))}

@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { CustomerDetail } from "@/shared/lib/types/customers";
 import { CheckCircle, XCircle } from "lucide-react";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
+import ClientName from "@/shared/components/client-name";
 
 interface Props {
   customer: CustomerDetail;
@@ -57,6 +58,15 @@ export default function CustomerDetailsInfo({ customer }: Props) {
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3" dir="rtl">
+      <div className="col-span-2 md:col-span-4 flex flex-col gap-2 bg-[#0069800D] border border-[#0C6175] rounded-lg py-4 px-3">
+        <span className="text-[#6A7282] text-sm">{t("name")}</span>
+        <ClientName
+          client={customer}
+          showMissing
+          align="start"
+          primaryClassName="font-bold text-lg text-[#000709]"
+        />
+      </div>
       {fields.map((field) => (
         <div
           key={field.key}

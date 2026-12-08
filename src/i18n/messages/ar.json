@@ -1,4 +1,148 @@
 {
+  "clientName": {
+    "missingEn": "ناقص الاسم الإنجليزي",
+    "missingAr": "ناقص الاسم العربي"
+  },
+  "Analytics": {
+    "common": {
+      "city": "المدينة",
+      "allCities": "كل المدن",
+      "area": "المنطقة",
+      "allAreas": "كل المناطق",
+      "period": "الفترة",
+      "days7": "7 أيام",
+      "days30": "30 يوم",
+      "days90": "90 يوم",
+      "year": "السنة",
+      "driver": "السائق",
+      "allDrivers": "كل السائقين",
+      "loadError": "تعذر تحميل البيانات، حاول مرة أخرى",
+      "retry": "إعادة المحاولة",
+      "range": "من {from} إلى {to}"
+    },
+    "clientsMap": {
+      "title": "خريطة العملاء",
+      "subscribedOnly": "المشتركين فقط",
+      "count": "عدد العملاء على الخريطة: {count}",
+      "truncated": "تم عرض أول 10,000 عميل",
+      "noCoordinatesNote": "العملاء بدون إحداثيات لا يظهرون على الخريطة",
+      "code": "الكود",
+      "phone": "الجوال",
+      "area": "المنطقة",
+      "bags": "الأكياس المتاحة",
+      "subscriptions": "عدد الاشتراكات",
+      "lastSubscription": "آخر اشتراك",
+      "lastOrder": "آخر طلب",
+      "none": "لا يوجد",
+      "openClient": "صفحة العميل",
+      "legendSubscribed": "مشترك",
+      "legendNotSubscribed": "غير مشترك",
+      "close": "إغلاق"
+    },
+    "subscriptions": {
+      "title": "الاشتراكات حسب المنطقة",
+      "total": "إجمالي الاشتراكات: {count}",
+      "note": "الاشتراك = أي دفع باقة مكتمل. الفواتير الآجلة الملغاة لا تُحسب.",
+      "area": "المنطقة",
+      "subscriptions": "الاشتراكات",
+      "uniqueClients": "العملاء المختلفون",
+      "amount": "المبلغ",
+      "share": "النسبة",
+      "unknownArea": "غير محدد",
+      "empty": "لا توجد اشتراكات في هذه الفترة",
+      "legendLess": "أقل",
+      "legendMore": "أكثر"
+    },
+    "punctuality": {
+      "title": "معدل تأخير السائقين",
+      "note": "المهمة متأخرة إذا تمت بعد نهاية موعدها بأكثر من {minutes} دقيقة. المهام بدون موعد لا تُحسب.",
+      "driver": "السائق",
+      "pickups": "الاستلامات",
+      "deliveries": "التسليمات",
+      "overall": "الإجمالي",
+      "avgDelay": "متوسط التأخير",
+      "total": "العدد",
+      "late": "متأخر",
+      "rate": "النسبة",
+      "minutes": "{count} د",
+      "empty": "لا توجد مهام بموعد في هذه الفترة",
+      "cardTitle": "الالتزام بالمواعيد",
+      "cardPeriod": "آخر 30 يوم",
+      "cardEmpty": "لا توجد مهام بموعد في آخر 30 يوم",
+      "lateOf": "{late} متأخر من {total}"
+    }
+  },
+  "Tracking": {
+    "common": {
+      "hoursMinutes": "{hours} س {minutes} د",
+      "minutes": "{count} دقيقة",
+      "ago": "منذ {time}",
+      "km": "{value} كم",
+      "loadError": "تعذر تحميل البيانات، حاول مرة أخرى",
+      "retry": "إعادة المحاولة",
+      "loading": "جارٍ التحميل…"
+    },
+    "drivers": {
+      "title": "مواقع السائقين",
+      "subtitle": "تتحدث تلقائياً كل 20 ثانية",
+      "updatedAt": "آخر تحديث للخريطة: {time}",
+      "search": "ابحث باسم السائق",
+      "filterAll": "الكل",
+      "filterOnline": "أونلاين",
+      "filterOffline": "أوفلاين",
+      "filterLate": "متأخر",
+      "count": "{count} سائق",
+      "empty": "لا يوجد سائقين",
+      "noLocation": "لا يوجد موقع",
+      "online": "متصل",
+      "offline": "غير متصل",
+      "stale": "موقع قديم",
+      "lastUpdate": "آخر تحديث منذ {time}",
+      "noUpdate": "لم يُرسل موقعاً بعد",
+      "call": "اتصال",
+      "activeOrders": "الطلبات النشطة",
+      "lateOrders": "متأخرة",
+      "currentOrder": "الطلب الحالي",
+      "noCurrentOrder": "لا يوجد طلب حالي",
+      "task": "المهمة",
+      "lateTag": "متأخر",
+      "openOrder": "صفحة الطلب",
+      "todayRoute": "خط السير اليوم",
+      "close": "إغلاق",
+      "speed": "{value} كم/س",
+      "legendOnline": "متصل",
+      "legendStale": "آخر تحديث أكثر من 5 دقائق",
+      "legendOffline": "غير متصل",
+      "legendLate": "عنده طلب متأخر"
+    },
+    "route": {
+      "title": "خط السير",
+      "driver": "السائق",
+      "chooseDriver": "اختر السائق",
+      "day": "اليوم",
+      "chooseDriverHint": "اختر سائقاً ويوماً لعرض خط سيره",
+      "noPoints": "لا توجد بيانات موقع لهذا اليوم",
+      "distance": "المسافة",
+      "duration": "المدة",
+      "stops": "التوقفات",
+      "events": "الأحداث",
+      "start": "البداية",
+      "end": "النهاية",
+      "stopLabel": "توقف {minutes} دقيقة، من {from} إلى {to}",
+      "eventsTitle": "أحداث اليوم",
+      "noEvents": "لا توجد أحداث",
+      "noLocationEvent": "بدون موقع",
+      "play": "تشغيل",
+      "pause": "إيقاف",
+      "speed": "السرعة",
+      "rawPoints": "عرض النقاط الخام",
+      "rawPointsHint": "للدعم الفني: كل النقاط كما سُجّلت بدون تبسيط",
+      "pointsCount": "{count} نقطة",
+      "eventPickup": "استلام من العميل",
+      "eventDelivery": "تسليم للعميل",
+      "legendRoute": "المسار"
+    }
+  },
   "login-page": {
     "phone": {
       "title": "تسجيل الدخول",
@@ -83,6 +227,14 @@
     }
   },
   "sidebar": {
+    "lateOrdersBadge": "طلبات متأخرة: {count}",
+    "analyticsPunctuality": "التزام السائقين بالمواعيد",
+    "analyticsSubscriptions": "الاشتراكات حسب المنطقة",
+    "analyticsClientsMap": "خريطة العملاء",
+    "analytics": "التحليلات",
+    "trackingRoute": "خط السير",
+    "trackingDrivers": "مواقع السائقين",
+    "tracking": "التتبع",
     "overview": "لوحة التحكم",
     "customers": "العملاء",
     "drivers": "السائقين",
@@ -187,6 +339,13 @@
       "cancel": "إلغاء"
     },
     "details": {
+      "noChanges": "لا توجد تغييرات للحفظ",
+      "nameEnInvalid": "The name must be in English letters",
+      "nameArInvalid": "لازم الاسم يكون بحروف عربية",
+      "nameAsRegisteredHint": "لا يمكن تعديله من هنا",
+      "nameAsRegistered": "الاسم كما سجّله العميل",
+      "nameEn": "الاسم بالإنجليزي",
+      "nameAr": "الاسم بالعربي",
       "joinDate": "تاريخ الانضمام",
       "lastOrder": "تاريخ آخر أوردر",
       "totalBags": "عدد الأكياس الكلية",
@@ -275,6 +434,20 @@
     }
   },
   "orders": {
+    "task_types": {
+      "pickup": "الاستلام من العميل",
+      "laundry_dropoff": "التسليم للمغسلة",
+      "laundry_pickup": "الاستلام من المغسلة",
+      "delivery": "التسليم للعميل"
+    },
+    "late": {
+      "since": "متأخر منذ {minutes} دقيقة",
+      "sinceHours": "متأخر منذ {hours} س {minutes} د",
+      "justNow": "متأخر الآن",
+      "filter": "المتأخرة فقط",
+      "alertTitle": "طلب متأخر",
+      "open": "عرض الطلب"
+    },
     "stages": {
       "all": { "label": "كل الطلبات", "hint": "بدون فلتر" },
       "pickup": { "label": "بانتظار الاستلام", "hint": "جديدة، تعيين سائق، أو السائق في الطريق" },
@@ -916,6 +1089,7 @@
       "sending": "جاري الإرسال..."
     },
     "list": {
+      "typeDelayAlert": "تنبيه تأخير",
       "empty": "لا توجد إشعارات",
       "total": "إجمالي الإشعارات",
       "delivered": "تم الإرسال",
@@ -1439,6 +1613,24 @@
     }
   },
   "Settings": {
+    "driverApp": {
+      "title": "تطبيق السائق",
+      "lateThreshold": "الطلب يعتبر متأخر بعد نهاية موعده بـ",
+      "minutesSuffix": "دقيقة",
+      "lateThresholdHint": "رقم من 0 إلى 600",
+      "lateThresholdInvalid": "أدخل رقماً صحيحاً من 0 إلى 600",
+      "scheduledOrdersInApp": "كل السائقين على التطبيق الجديد",
+      "scheduledOrdersInAppDescription": "عند التفعيل يُبلَّغ السائق بالطلب المجدول فور إسناده، ويتوقف إشعار (قبل الموعد بساعتين) من السيرفر لأن التطبيق يذكّر السائق بنفسه. فعّله فقط بعد تحديث كل السائقين للتطبيق.",
+      "confirmTitle": "تفعيل التطبيق الجديد لكل السائقين؟",
+      "confirmBody": "تأكد أن كل السائقين حدّثوا التطبيق. السائق على النسخة القديمة لن يصله تذكير قبل الموعد بساعتين.",
+      "confirm": "نعم، فعّل",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم حفظ إعدادات تطبيق السائق",
+      "error": "تعذر الحفظ، حاول مرة أخرى",
+      "loadError": "تعذر تحميل إعدادات تطبيق السائق"
+    },
     "terms": {
       "title": "الشروط والأحكام",
       "arLabel": "عربي",

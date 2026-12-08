@@ -16,6 +16,9 @@ export interface NotificationData {
   event?: string;
   status?: string;
   clientName?: string;
+  /** the client's name in each language (order events) */
+  clientNameAr?: string | null;
+  clientNameEn?: string | null;
   clientPhone?: string;
   driverName?: string;
   driverPhone?: string;

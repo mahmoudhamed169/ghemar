@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarClock } from "lucide-react";
+import { AlarmClock, CalendarClock } from "lucide-react";
+import { minutesSince } from "@/shared/lib/utils/tracking-math";
 import DetailsRow from "@/shared/components/details-row";
 import { cn } from "@/lib/utils";
 import { Order } from "@/shared/lib/types/orders/order";
@@ -14,7 +15,8 @@ import SetDeliveryTimeDialog from "./set-delivery-time-dialog";
 type DeliveryOrder = Pick<
   Order,
   "_id" | "deliveryState" | "chosenDeliverySlot" | "canSetDeliveryTime"
->;
+> &
+  Partial<Pick<Order, "isLate" | "lateSince">>;
 
 /** the API state, moved forward as the slot gets closer (shared 30s clock) */
 function useLiveDeliveryState(order: DeliveryOrder) {
@@ -54,11 +56,36 @@ export function OrderDeliveryRow({
         "hover:bg-gray-50 h-20 text-[#000709] border-b border-gray-100",
         // "!" keeps the edge line on the last row, where the table drops row borders
         "border-s-[3px]! border-s-transparent transition-colors duration-300",
-        state && ROW_TINT[state],
+        // a late order is red whatever its delivery state
+        order.isLate ? LATE_ROW_TINT : state && ROW_TINT[state],
       )}
     >
       {children}
     </DetailsRow>
+  );
+}
+
+const LATE_ROW_TINT = "bg-red-50 hover:bg-red-100/70 border-s-red-500";
+
+/** "late for 35 min", counted from lateSince on the shared 30 s clock */
+export function LateBadge({ order }: { order: Pick<Order, "isLate" | "lateSince"> }) {
+  const t = useTranslations("orders.late");
+  const now = useDeliveryClock();
+  if (!order.isLate) return null;
+
+  const minutes = now === null ? null : minutesSince(order.lateSince, now);
+  const text =
+    minutes === null || minutes === 0
+      ? t("justNow")
+      : minutes < 60
+        ? t("since", { minutes })
+        : t("sinceHours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-600 text-white whitespace-nowrap tabular-nums">
+      <AlarmClock className="w-3.5 h-3.5 shrink-0" />
+      {text}
+    </span>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client"
 import { clientFetch } from "@/shared/lib/utils/client-fetch";
 import { Suspense, useState, useRef, useEffect } from "react"
-import { Search } from "lucide-react"
+import { AlarmClock, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -45,6 +45,8 @@ function OrdersFiltersInner() {
 
   const currentPriority = searchParams.get("isExpressWash") ?? "all"
   const currentBranch = searchParams.get("branchId") ?? "all"
+  const lateOnly = searchParams.get("late") === "true"
+  const tLate = useTranslations("orders.late")
 
   const [searchValue, setSearchValue] = useState(searchParams.get("search") ?? "")
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -128,6 +130,21 @@ function OrdersFiltersInner() {
           </SelectContent>
         </Select>
       </div>
+
+      {/* combines with every other filter */}
+      <button
+        type="button"
+        aria-pressed={lateOnly}
+        onClick={() => updateParam("late", lateOnly ? null : "true")}
+        className={`h-12 sm:h-[55px] shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded-lg border shadow-sm text-sm font-semibold whitespace-nowrap transition-colors ${
+          lateOnly
+            ? "bg-red-600 border-red-600 text-white hover:bg-red-700"
+            : "bg-white border-gray-200 text-red-700 hover:bg-red-50"
+        }`}
+      >
+        <AlarmClock size={18} />
+        {tLate("filter")}
+      </button>
     </div>
   )
 }

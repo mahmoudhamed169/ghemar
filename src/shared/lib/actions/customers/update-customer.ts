@@ -7,6 +7,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 export interface UpdateCustomerInput {
   name?: string;
+  /** "" clears it. Arabic letters only, else 400 NAME_LANGUAGE_MISMATCH */
+  nameAr?: string;
+  /** "" clears it. Latin letters only, else 400 NAME_LANGUAGE_MISMATCH */
+  nameEn?: string;
   email?: string;
   purchasedBarcodesCount?: number;
   receivedBagsCount?: number;
@@ -15,10 +19,16 @@ export interface UpdateCustomerInput {
   isActive?: boolean;
 }
 
+export interface UpdateCustomerResult {
+  success: boolean;
+  message?: string;
+  errors?: { code?: string; field?: string };
+}
+
 export async function updateCustomerAction(
   customerId: string,
   input: UpdateCustomerInput,
-): Promise<{ success: boolean; message?: string }> {
+): Promise<UpdateCustomerResult> {
   const session = await getServerSession(authOptions);
   const token = session?.accessToken;
 
@@ -34,7 +44,15 @@ export async function updateCustomerAction(
     },
   );
 
-  if (!res.ok) return { success: false, message: "فشل تحديث بيانات العميل" };
+  if (!res.ok) {
+    // a 400 says which field is wrong (e.g. errors.code = "NAME_LANGUAGE_MISMATCH", errors.field = "nameAr")
+    const json = await res.json().catch(() => null);
+    return {
+      success: false,
+      message: "فشل تحديث بيانات العميل",
+      errors: res.status === 400 && json?.errors && typeof json.errors === "object" ? json.errors : undefined,
+    };
+  }
 
   revalidateTag("customers", {});
   revalidatePath("/[locale]/customers", "page");

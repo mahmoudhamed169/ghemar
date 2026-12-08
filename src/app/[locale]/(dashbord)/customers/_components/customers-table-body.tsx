@@ -7,6 +7,7 @@ import DetailsRow from "@/shared/components/details-row";
 import { Customer } from "@/shared/lib/types/customers";
 import { SelectRowCheckbox } from "./labels/customers-selection";
 import LabelChip from "./labels/label-chip";
+import ClientName from "@/shared/components/client-name";
 
 interface Props {
   customers: Customer[];
@@ -37,7 +38,7 @@ export default async function CustomersTableBody({ customers, offset }: Props) {
             {customer._id.slice(-6).toUpperCase()}
           </TableCell>
           <TableCell className="text-center font-medium">
-            {customer.name ?? "—"}
+            <ClientName client={customer} showMissing />
             {!!customer.labels?.length && (
               <div className="mt-1 flex flex-wrap justify-center gap-1">
                 {customer.labels.map((label) => (

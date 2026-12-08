@@ -18,11 +18,12 @@ interface Props {
     isExpressWash?: string;
     branchId?: string;
     orderId?: string;
+    late?: string;
   }>;
 }
 
 export default async function OrdersPage({ searchParams }: Props) {
-  const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash, currentBranchId, currentOrderId } =
+  const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash, currentBranchId, currentOrderId, currentLate } =
     parseOrdersSearchParams(await searchParams);
 
   const { data: orders, pagination } = await getOrders({
@@ -32,6 +33,7 @@ export default async function OrdersPage({ searchParams }: Props) {
     isExpressWash: currentIsExpressWash,
     branchId: currentBranchId,
     orderId: currentOrderId,
+    late: currentLate,
   });
 
   const pageSize = Number(pagination.limit) || orders.length;
@@ -42,6 +44,7 @@ export default async function OrdersPage({ searchParams }: Props) {
     search: currentSearch,
     isExpressWash: currentIsExpressWash,
     branchId: currentBranchId,
+    late: currentLate,
   };
 
   return (

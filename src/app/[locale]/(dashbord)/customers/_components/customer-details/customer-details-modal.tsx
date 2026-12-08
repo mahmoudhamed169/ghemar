@@ -10,6 +10,7 @@ import CustomerBagsEditor from "./customer-bags-editor";
 import CustomerBagsHistory from "./customer-bags-history";
 import CustomerEditForm from "./customer-edit-form";
 import CustomerRecentOrders from "./customer-recent-orders";
+import { formatClientName } from "@/shared/lib/utils/client-name";
 
 interface Props {
   open: boolean;
@@ -31,9 +32,9 @@ export default function CustomerDetailsModal({ open, onOpenChange, customerId }:
         {/* the title stays in place while the content scrolls */}
         <div className="shrink-0 border-b border-gray-100 px-5 sm:px-7 py-4 pr-12 sm:pr-14" dir="rtl">
           <DialogTitle className="text-lg sm:text-xl font-bold text-[#000709]">
-            {t("actions.detailsTitle")} {customer ? (customer.name ?? customer.phone) : ""}
+            {t("actions.detailsTitle")} {customer ? formatClientName(customer) || customer.phone : ""}
           </DialogTitle>
-          {customer?.name && (
+          {(customer?.name || customer?.nameAr || customer?.nameEn) && (
             <p className="text-sm text-gray-500 mt-0.5" dir="ltr" style={{ textAlign: "right" }}>
               {customer.phone}
             </p>

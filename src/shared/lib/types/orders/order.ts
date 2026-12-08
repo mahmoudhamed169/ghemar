@@ -75,6 +75,8 @@ interface Client {
   _id: string;
   phone: string;
   name: string;
+  nameAr?: string | null;
+  nameEn?: string | null;
 }
 
 interface Driver {
@@ -176,6 +178,15 @@ export interface Order {
    * 1 hour before its window (pickup.slotStart). The dashboard sees it right away
    */
   hiddenFromDriver?: boolean;
+  /**
+   * the current task ended its window + the late threshold without being done.
+   * Set by the server (checked every 5 min), cleared when the step is done or the slot changes
+   */
+  isLate?: boolean;
+  /** when the order became late: the end of the task's window (ISO) */
+  lateSince?: string | null;
+  /** the step the driver is on */
+  currentTaskType?: "pickup" | "laundry_dropoff" | "laundry_pickup" | "delivery" | null;
   /** the statuses of this order, in order. Only on GET /api/admin/orders/:id */
   statusFlow?: OrderStatus[];
   /** statuses outside the flow (cancelled, problem_reported). Only on the details endpoint */
@@ -235,4 +246,6 @@ export interface OrdersParams {
   branchId?: string;
   /** narrows the list to one order */
   orderId?: string;
+  /** only the late orders */
+  late?: boolean;
 }

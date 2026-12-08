@@ -9,6 +9,7 @@ import OrdersStageCounts from "@/app/[locale]/(dashbord)/orders/_components/orde
 import { stageOfStatus } from "@/shared/lib/utils/order-stages";
 import OrdersLiveRefresher from "@/app/[locale]/(dashbord)/orders/_components/orders-live-refresher";
 import AutoRefresh from "@/shared/components/auto-refresh";
+import PunctualityCard from "@/app/[locale]/(dashbord)/analytics/punctuality/_components/punctuality-card";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -18,6 +19,7 @@ interface Props {
     status?: string;
     isExpressWash?: string;
     name?: string;
+    late?: string;
   }>;
 }
 
@@ -25,7 +27,7 @@ export default async function DriverOrdersPage({ params, searchParams }: Props) 
   const { id: driverId } = await params;
   const resolved = await searchParams;
   const t = await getTranslations("drivers.actions");
-  const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash } =
+  const { currentPage, currentSearch, currentStage, currentStatus, currentIsExpressWash, currentLate } =
     parseOrdersSearchParams(resolved);
 
   const { data: orders, pagination } = await getOrders({
@@ -34,6 +36,7 @@ export default async function DriverOrdersPage({ params, searchParams }: Props) 
     status: currentStatus,
     isExpressWash: currentIsExpressWash,
     driverId,
+    late: currentLate,
   });
 
   const pageSize = Number(pagination.limit) || orders.length;
@@ -50,12 +53,13 @@ export default async function DriverOrdersPage({ params, searchParams }: Props) 
         <AutoRefresh intervalMs={60000} showButton />
       </div>
       <OrdersLiveRefresher />
+      <PunctualityCard driverId={driverId} />
       <OrdersFilters />
       <Suspense
-        key={JSON.stringify([currentSearch, currentIsExpressWash])}
+        key={JSON.stringify([currentSearch, currentIsExpressWash, currentLate])}
         fallback={<OrdersStageFilter />}
       >
-        <OrdersStageCounts search={currentSearch} isExpressWash={currentIsExpressWash} driverId={driverId} />
+        <OrdersStageCounts search={currentSearch} isExpressWash={currentIsExpressWash} driverId={driverId} late={currentLate} />
       </Suspense>
       <OrdersTable
         orders={orders}

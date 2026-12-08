@@ -25,9 +25,11 @@ import OrderActions from "./order-actions";
 import { Order } from "@/shared/lib/types/orders/order";
 import OrderSortAction from "./order-sort-action";
 import DriverVisibilityBadge from "./driver-visibility-badge";
+import ClientName from "@/shared/components/client-name";
 import {
   DeliverySlotText,
   DeliveryStateBadge,
+  LateBadge,
   OrderDeliveryRow,
   SetDeliveryTimeButton,
 } from "./order-delivery-state";
@@ -105,6 +107,8 @@ export default async function OrdersTableBody({ orders, offset, groupByDeliveryD
           deliveryState: order.deliveryState,
           chosenDeliverySlot: order.chosenDeliverySlot,
           canSetDeliveryTime: order.canSetDeliveryTime,
+          isLate: order.isLate,
+          lateSince: order.lateSince,
         };
         return (
         <Fragment key={order._id}>
@@ -128,12 +132,12 @@ export default async function OrdersTableBody({ orders, offset, groupByDeliveryD
 
           <TableCell className="text-center font-medium text-sm">
             <div className="flex flex-col items-center gap-1">
-              <span
-                className="max-w-44 truncate text-sm font-semibold text-[#000709]"
-                title={order.client?.name || undefined}
-              >
-                {order.client?.name || t("no_value")}
-              </span>
+              <ClientName
+                client={order.client}
+                fallback={t("no_value")}
+                className="max-w-44"
+                primaryClassName="text-sm font-semibold text-[#000709]"
+              />
               <div className="flex items-center justify-center gap-1.5">
                 <span className="text-xs text-gray-500" dir="ltr">
                   {order.orderNumber}
@@ -145,10 +149,11 @@ export default async function OrdersTableBody({ orders, offset, groupByDeliveryD
                   </span>
                 )}
               </div>
+              <LateBadge order={deliveryOrder} />
             </div>
           </TableCell>
 
-          {/* Pickup: actualPickupTime → done; booked slot / estimatedPickupTime → pending */}
+          {/* Pickup:actualPickupTime → done; booked slot / estimatedPickupTime → pending */}
           <TableCell className="text-center">
             {order.actualPickupTime ? (
               <div className="flex flex-col items-center leading-tight gap-0.5">
