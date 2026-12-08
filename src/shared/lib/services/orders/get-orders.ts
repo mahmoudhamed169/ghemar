@@ -19,6 +19,7 @@ export const getOrders = cache(async function getOrders({
   branchId,
   orderId,
   late,
+  sort,
 }: OrdersParams = {}): Promise<OrdersResponse> {
   const session = await getServerSession(authOptions);
   const token = session?.accessToken;
@@ -39,6 +40,7 @@ export const getOrders = cache(async function getOrders({
     ...(branchId && { branchId }),
     ...(orderId && { orderId }),
     ...(late && { late: "true" }),
+    ...(sort && { sort }),
   });
 
   const res = await apiFetch(

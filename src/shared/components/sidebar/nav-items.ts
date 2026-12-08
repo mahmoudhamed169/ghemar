@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Home, ClipboardList,
   CreditCard, Percent, BarChart2, AlertCircle,
-  Settings, Tag, Map, History, MapPinned, ChartPie, type LucideIcon,
+  Settings, Tag, Map, History, MapPinned, ChartPie, CalendarDays, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItemType {
@@ -17,6 +17,7 @@ export const navItems: NavItemType[] = [
   { labelKey: "alerts",     href: "/alerts",      icon: AlertCircle },
   { labelKey: "sentNotifications", href: "/sent-notifications", icon: History },
   { labelKey: "orders",     href: "/orders",      icon: ClipboardList },
+  { labelKey: "schedule",   href: "/schedule",    icon: CalendarDays },
   { labelKey: "customers",  href: "/customers",   icon: Users },
   { labelKey: "drivers",    href: "/drivers",     icon: Home },
   {

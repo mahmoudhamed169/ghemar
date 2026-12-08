@@ -250,4 +250,6 @@ export interface OrdersParams {
   orderId?: string;
   /** only the late orders */
   late?: boolean;
+  /** deliveryTime (the server's default), pickupTime (soonest pickup first) or newest */
+  sort?: "deliveryTime" | "pickupTime" | "newest";
 }
