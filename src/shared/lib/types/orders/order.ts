@@ -50,6 +50,8 @@ interface Address {
 
 interface Pickup {
   address?: Address;
+  /** the client's note for the pickup */
+  notes?: string;
   /** equals slotStart when the client booked a pickup slot */
   scheduledDate?: string;
   /** the slot's start time ("14:00") when the client booked a pickup slot */

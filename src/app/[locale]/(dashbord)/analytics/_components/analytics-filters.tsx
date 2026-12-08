@@ -22,7 +22,7 @@ export const PERIOD_PRESETS = [
 
 export type PeriodDays = (typeof PERIOD_PRESETS)[number]["days"];
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
       <span className="block text-sm font-medium text-gray-700">{label}</span>

@@ -40,6 +40,13 @@
       "close": "Close"
     },
     "subscriptions": {
+      "spellings": "Also written as: {list}",
+      "noDistrictLocations": "No district locations in this period",
+      "currency": "SAR",
+      "district": "District",
+      "byZone": "By branch zone",
+      "byDistrict": "By district",
+      "groupBy": "Group by",
       "title": "Subscriptions by area",
       "total": "Total subscriptions: {count}",
       "note": "A subscription is any completed package payment. Cancelled deferred invoices are not counted.",
@@ -434,6 +441,16 @@
     }
   },
   "orders": {
+    "clientNote": {
+      "badge": "Client note",
+      "open": "Read the client's note",
+      "title": "Client notes",
+      "source": {
+        "instructions": "Special instructions",
+        "pickup": "Pickup note",
+        "address": "Address note"
+      }
+    },
     "task_types": {
       "pickup": "Pickup from client",
       "laundry_dropoff": "Drop-off at laundry",
@@ -502,6 +519,8 @@
       "problem_reported": "Problem Reported"
     },
     "table": {
+      "bag_count_title": "Bags this order will use",
+      "bag_count_chip": "{count, plural, one {# bag} other {# bags}}",
       "serial": "Serial",
       "order_number": "Order Number",
       "pickup_date": "Pickup Date",
