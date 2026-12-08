@@ -26,6 +26,7 @@ const TYPE_STYLES: Record<string, string> = {
   order_update:           "bg-blue-50 text-blue-600",
   driver_alert:           "bg-amber-50 text-amber-600",
   system:                 "bg-slate-100 text-slate-600",
+  delay_alert:            "bg-red-50 text-red-600",
 };
 
 const TYPE_LABEL_KEY: Record<string, string> = {
@@ -36,6 +37,7 @@ const TYPE_LABEL_KEY: Record<string, string> = {
   order_update:           "typeOrderUpdate",
   driver_alert:           "typeDriverAlert",
   system:                 "typeSystem",
+  delay_alert:            "typeDelayAlert",
 };
 
 // some order events get their own icon; everything else keeps the bell
@@ -44,6 +46,7 @@ const EVENT_ICONS: Record<string, { icon: LucideIcon; box: string; color: string
   delivery_due:         { icon: CheckCircle2,  box: "bg-emerald-50",   color: "text-emerald-600" },
   delivery_time_chosen: { icon: CalendarCheck, box: "bg-[#0C6175]/10", color: "text-[#0C6175]" },
   auto_assign_failed:   { icon: AlertTriangle, box: "bg-red-50",       color: "text-red-600" },
+  order_late:           { icon: Clock,         box: "bg-red-50",       color: "text-red-600" },
 };
 
 function NotificationCard({

@@ -15,6 +15,7 @@ import BlockUserModal from "@/shared/components/block-user-modal";
 import SendNotificationModal from "@/app/[locale]/(dashbord)/alerts/_components/send-notification-modal";
 import { Customer } from "@/shared/lib/types/customers";
 import { useRowDetails } from "@/shared/components/details-row";
+import { formatClientName } from "@/shared/lib/utils/client-name";
 
 interface CustomerActionsProps {
   customer: Customer;
@@ -33,7 +34,7 @@ export default function CustomerActions({ customer }: CustomerActionsProps) {
   const [notifyOpen, setNotifyOpen] = useState(false);
 
   const handleOrderHistory = () => {
-    const name = encodeURIComponent(customer.name ?? customer.phone);
+    const name = encodeURIComponent(formatClientName(customer) || customer.phone);
     router.push(`/${locale}/customers/${customer._id}/orders?name=${name}`);
   };
 
@@ -87,7 +88,7 @@ export default function CustomerActions({ customer }: CustomerActionsProps) {
       <BlockUserModal
         open={blockOpen}
         onOpenChange={setBlockOpen}
-        userName={customer.name ?? customer.phone}
+        userName={formatClientName(customer) || customer.phone}
         onConfirm={() => setBlockOpen(false)}
       />
       <SendNotificationModal

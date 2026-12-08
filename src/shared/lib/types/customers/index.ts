@@ -33,6 +33,9 @@ export interface Customer {
   _id: string;
   phone: string;
   name?: string;
+  /** the name in Arabic / in English (missing on clients not migrated yet) */
+  nameAr?: string | null;
+  nameEn?: string | null;
   email?: string;
   preferredLanguage: "ar" | "en";
   availableBags: number;
@@ -86,6 +89,9 @@ export interface CustomerDetail {
   _id: string;
   phone: string;
   name?: string;
+  /** the name in Arabic / in English (missing on clients not migrated yet) */
+  nameAr?: string | null;
+  nameEn?: string | null;
   email?: string;
   preferredLanguage: "ar" | "en";
   availableBags: number;

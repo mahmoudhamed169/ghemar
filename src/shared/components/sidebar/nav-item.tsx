@@ -2,15 +2,17 @@
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { NavItemType } from "./nav-items";
 
 interface NavItemProps extends NavItemType {
   badge?: number;
+  /** shown at the end of the row, outside the link (so it may be a link itself) */
+  extra?: ReactNode;
   onClose?: () => void;
 }
 
-export default function NavItem({ labelKey, href, icon: Icon, children, badge, onClose }: NavItemProps) {
+export default function NavItem({ labelKey, href, icon: Icon, children, badge, extra, onClose }: NavItemProps) {
   const t = useTranslations("sidebar");
   const pathname = usePathname();
   const isActive = pathname === href || pathname.startsWith(href + "/");
@@ -67,7 +69,7 @@ export default function NavItem({ labelKey, href, icon: Icon, children, badge, o
   }
 
   return (
-    <li>
+    <li className="relative">
       <Link
         href={href}
         onClick={onClose}
@@ -84,8 +86,15 @@ export default function NavItem({ labelKey, href, icon: Icon, children, badge, o
             {badge > 99 ? "99+" : badge}
           </span>
         )}
+        {/* room for the extra badge, which sits on top of the row */}
+        {extra && <span className="w-9 shrink-0" aria-hidden />}
         {isActive && <span className="w-2.5 h-2.5 rounded-full bg-[#F5A623]" />}
       </Link>
+      {extra && (
+        <span className={`absolute top-1/2 -translate-y-1/2 ${isActive ? "end-11" : "end-5"}`}>
+          {extra}
+        </span>
+      )}
     </li>
   );
 }

@@ -27,6 +27,8 @@ import { DeliveryStateBadge, SetDeliveryTimeButton } from "./order-delivery-stat
 import OrderSortEdit from "./order-sort-edit";
 import { SetPickupTimeButton } from "./set-pickup-time-dialog";
 import DriverVisibilityBadge from "./driver-visibility-badge";
+import ClientName from "@/shared/components/client-name";
+import { formatClientName } from "@/shared/lib/utils/client-name";
 
 interface OrderDetailsSheetProps {
   order: Order;
@@ -112,7 +114,7 @@ function buildReceiptHTML(
   <div class="center sm">${createdDate} — ${createdTime}</div>
   ${order.isExpressWash ? `<div class="urgent">${r("urgent")}</div>` : ""}
   ${hr}
-  ${row(r("client"), order.client.name)}
+  ${row(r("client"), formatClientName(order.client) || order.client.name)}
   ${row(r("phone"), order.client.phone, true)}
   ${row(r("district"), order.pickup.address?.area)}
   ${row(r("city"), order.pickup.address?.city)}
@@ -149,7 +151,7 @@ function DetailCard({
 }: {
   icon: React.ElementType;
   label: string;
-  value?: string | number | null;
+  value?: React.ReactNode;
 }) {
   return (
     <div className="bg-gray-50 rounded-xl p-3 flex items-start gap-2.5">
@@ -388,7 +390,7 @@ export default function OrderDetailsSheet({
             <DetailCard
               icon={User}
               label={t("name")}
-              value={order.client.name}
+              value={<ClientName client={order.client} showMissing align="start" />}
             />
             <DetailCard
               icon={Phone}

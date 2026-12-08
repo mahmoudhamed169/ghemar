@@ -1,4 +1,148 @@
 {
+  "clientName": {
+    "missingEn": "English name missing",
+    "missingAr": "Arabic name missing"
+  },
+  "Analytics": {
+    "common": {
+      "city": "City",
+      "allCities": "All cities",
+      "area": "Area",
+      "allAreas": "All areas",
+      "period": "Period",
+      "days7": "7 days",
+      "days30": "30 days",
+      "days90": "90 days",
+      "year": "Year",
+      "driver": "Driver",
+      "allDrivers": "All drivers",
+      "loadError": "Couldn't load the data, try again",
+      "retry": "Retry",
+      "range": "{from} to {to}"
+    },
+    "clientsMap": {
+      "title": "Clients map",
+      "subscribedOnly": "Subscribers only",
+      "count": "Clients on the map: {count}",
+      "truncated": "Showing the first 10,000 clients",
+      "noCoordinatesNote": "Clients without coordinates are not shown",
+      "code": "Code",
+      "phone": "Phone",
+      "area": "Area",
+      "bags": "Available bags",
+      "subscriptions": "Subscriptions",
+      "lastSubscription": "Last subscription",
+      "lastOrder": "Last order",
+      "none": "None",
+      "openClient": "Client page",
+      "legendSubscribed": "Subscribed",
+      "legendNotSubscribed": "Not subscribed",
+      "close": "Close"
+    },
+    "subscriptions": {
+      "title": "Subscriptions by area",
+      "total": "Total subscriptions: {count}",
+      "note": "A subscription is any completed package payment. Cancelled deferred invoices are not counted.",
+      "area": "Area",
+      "subscriptions": "Subscriptions",
+      "uniqueClients": "Unique clients",
+      "amount": "Amount",
+      "share": "Share",
+      "unknownArea": "Unknown",
+      "empty": "No subscriptions in this period",
+      "legendLess": "Fewer",
+      "legendMore": "More"
+    },
+    "punctuality": {
+      "title": "Driver punctuality",
+      "note": "A task is late when done more than {minutes} min after its window ends. Tasks without a window are not counted.",
+      "driver": "Driver",
+      "pickups": "Pickups",
+      "deliveries": "Deliveries",
+      "overall": "Overall",
+      "avgDelay": "Avg. delay",
+      "total": "Total",
+      "late": "Late",
+      "rate": "Rate",
+      "minutes": "{count} min",
+      "empty": "No scheduled tasks in this period",
+      "cardTitle": "Punctuality",
+      "cardPeriod": "Last 30 days",
+      "cardEmpty": "No scheduled tasks in the last 30 days",
+      "lateOf": "{late} late of {total}"
+    }
+  },
+  "Tracking": {
+    "common": {
+      "hoursMinutes": "{hours} h {minutes} min",
+      "minutes": "{count} min",
+      "ago": "{time} ago",
+      "km": "{value} km",
+      "loadError": "Couldn't load the data, try again",
+      "retry": "Retry",
+      "loading": "Loading…"
+    },
+    "drivers": {
+      "title": "Driver locations",
+      "subtitle": "Refreshes every 20 seconds",
+      "updatedAt": "Map updated: {time}",
+      "search": "Search by driver name",
+      "filterAll": "All",
+      "filterOnline": "Online",
+      "filterOffline": "Offline",
+      "filterLate": "Late",
+      "count": "{count} drivers",
+      "empty": "No drivers",
+      "noLocation": "No location",
+      "online": "Online",
+      "offline": "Offline",
+      "stale": "Stale location",
+      "lastUpdate": "Last update {time} ago",
+      "noUpdate": "No location sent yet",
+      "call": "Call",
+      "activeOrders": "Active orders",
+      "lateOrders": "Late",
+      "currentOrder": "Current order",
+      "noCurrentOrder": "No current order",
+      "task": "Task",
+      "lateTag": "Late",
+      "openOrder": "Order page",
+      "todayRoute": "Today's route",
+      "close": "Close",
+      "speed": "{value} km/h",
+      "legendOnline": "Online",
+      "legendStale": "Last update over 5 min ago",
+      "legendOffline": "Offline",
+      "legendLate": "Has a late order"
+    },
+    "route": {
+      "title": "Driver route",
+      "driver": "Driver",
+      "chooseDriver": "Choose a driver",
+      "day": "Day",
+      "chooseDriverHint": "Choose a driver and a day to see the route",
+      "noPoints": "No location data for this day",
+      "distance": "Distance",
+      "duration": "Duration",
+      "stops": "Stops",
+      "events": "Events",
+      "start": "Start",
+      "end": "End",
+      "stopLabel": "Stopped {minutes} min, {from} – {to}",
+      "eventsTitle": "Day events",
+      "noEvents": "No events",
+      "noLocationEvent": "No location",
+      "play": "Play",
+      "pause": "Pause",
+      "speed": "Speed",
+      "rawPoints": "Show raw points",
+      "rawPointsHint": "For support: every point as recorded, not simplified",
+      "pointsCount": "{count} points",
+      "eventPickup": "Pickup from client",
+      "eventDelivery": "Delivery to client",
+      "legendRoute": "Route"
+    }
+  },
   "login-page": {
     "phone": {
       "title": "Sign In",
@@ -83,6 +227,14 @@
     }
   },
   "sidebar": {
+    "lateOrdersBadge": "Late orders: {count}",
+    "analyticsPunctuality": "Driver punctuality",
+    "analyticsSubscriptions": "Subscriptions by area",
+    "analyticsClientsMap": "Clients map",
+    "analytics": "Analytics",
+    "trackingRoute": "Driver route",
+    "trackingDrivers": "Driver locations",
+    "tracking": "Tracking",
     "overview": "Dashboard",
     "customers": "Customers",
     "drivers": "Drivers",
@@ -187,6 +339,13 @@
       "cancel": "Cancel"
     },
     "details": {
+      "noChanges": "Nothing to save",
+      "nameEnInvalid": "The name must be in English letters",
+      "nameArInvalid": "The name must be in Arabic letters",
+      "nameAsRegisteredHint": "Can't be edited here",
+      "nameAsRegistered": "Name as the client registered it",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
       "joinDate": "Join Date",
       "lastOrder": "Last Order Date",
       "totalBags": "Total Bags",
@@ -275,6 +434,20 @@
     }
   },
   "orders": {
+    "task_types": {
+      "pickup": "Pickup from client",
+      "laundry_dropoff": "Drop-off at laundry",
+      "laundry_pickup": "Pickup from laundry",
+      "delivery": "Delivery to client"
+    },
+    "late": {
+      "since": "Late for {minutes} min",
+      "sinceHours": "Late for {hours} h {minutes} min",
+      "justNow": "Late now",
+      "filter": "Late only",
+      "alertTitle": "Late order",
+      "open": "Open order"
+    },
     "stages": {
       "all": { "label": "All orders", "hint": "No filter" },
       "pickup": { "label": "Waiting for pickup", "hint": "New, assigning a driver, or driver on the way" },
@@ -860,6 +1033,7 @@
       "sending": "Sending..."
     },
     "list": {
+      "typeDelayAlert": "Delay alert",
       "empty": "No notifications found",
       "total": "Total Notifications",
       "delivered": "Delivered",
@@ -1383,6 +1557,24 @@
     }
   },
   "Settings": {
+    "driverApp": {
+      "title": "Driver app",
+      "lateThreshold": "An order is late this long after its window ends:",
+      "minutesSuffix": "minutes",
+      "lateThresholdHint": "A number from 0 to 600",
+      "lateThresholdInvalid": "Enter a whole number from 0 to 600",
+      "scheduledOrdersInApp": "All drivers are on the new app",
+      "scheduledOrdersInAppDescription": "When on, the driver is told about a scheduled order as soon as it is assigned, and the server stops the \"2 hours before\" notification because the app reminds the driver itself. Turn it on only after every driver has updated the app.",
+      "confirmTitle": "Turn on the new app for all drivers?",
+      "confirmBody": "Make sure every driver has updated the app. A driver on the old version will not get the 2-hours-before reminder.",
+      "confirm": "Yes, turn on",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Driver app settings saved",
+      "error": "Couldn't save, try again",
+      "loadError": "Couldn't load the driver app settings"
+    },
     "terms": {
       "title": "Terms & Conditions",
       "arLabel": "Arabic",
