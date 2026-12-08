@@ -23,6 +23,13 @@ import OrderStatusBadge from "./order-status-badge";
 import OrderStatusChanger from "./order-status-changer";
 import OrderActions from "./order-actions";
 import { Order } from "@/shared/lib/types/orders/order";
+import {
+  dayOf as scheduleDayOf,
+  riyadhDayKey,
+  ScheduleKind,
+  sortBySchedule,
+  windowOf,
+} from "@/shared/lib/utils/order-schedule";
 import OrderSortAction from "./order-sort-action";
 import DriverVisibilityBadge from "./driver-visibility-badge";
 import ClientName from "@/shared/components/client-name";
@@ -39,29 +46,19 @@ interface Props {
   orders: Order[];
   /** rows before this page: (page - 1) * pageSize */
   offset: number;
-  /** put a "today / tomorrow / date" row before each delivery day (orders come soonest first) */
-  groupByDeliveryDay?: boolean;
+  /** put a "today / tomorrow / date" row before each pickup or delivery day (orders come soonest first) */
+  groupByDay?: ScheduleKind;
 }
 
 const COLUMNS = 11;
 
-/** Saudi calendar day of a date, as YYYY-MM-DD */
-function riyadhDayKey(value: string | Date) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Riyadh",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(value));
-}
-
-export default async function OrdersTableBody({ orders, offset, groupByDeliveryDay }: Props) {
+export default async function OrdersTableBody({ orders: pageOrders, offset, groupByDay }: Props) {
   const t = await getTranslations("orders.table");
   const tg = await getTranslations("orders.stages.days");
   const tp = await getTranslations("orders.pickup_time");
   const locale = await getLocale();
 
-  if (!orders.length) {
+  if (!pageOrders.length) {
     return (
       <TableBody>
         <TableRow>
@@ -76,18 +73,22 @@ export default async function OrdersTableBody({ orders, offset, groupByDeliveryD
     );
   }
 
-  // delivery day of each row, and how many rows of this page fall on it
-  const dayOf = (order: Order) =>
-    order.chosenDeliverySlot?.start ? riyadhDayKey(order.chosenDeliverySlot.start) : "none";
+  // grouped by pickup: soonest pickup first. The server sorts by it too (sort=pickupTime);
+  // sorting the page again keeps it right on a server that does not know that sort yet
+  const orders = groupByDay === "pickup" ? sortBySchedule(pageOrders, "pickup") : pageOrders;
+
+  // pickup/delivery day of each row, and how many rows of this page fall on it
+  const dayOf = (order: Order) => (groupByDay ? scheduleDayOf(order, groupByDay) : "none");
   const dayCounts = new Map<string, number>();
-  if (groupByDeliveryDay) {
+  if (groupByDay) {
     for (const o of orders) dayCounts.set(dayOf(o), (dayCounts.get(dayOf(o)) ?? 0) + 1);
   }
   const now = new Date();
   const today = riyadhDayKey(now);
   const tomorrow = riyadhDayKey(new Date(now.getTime() + 24 * 3600 * 1000));
   const dayLabel = (key: string, start?: string) => {
-    if (key === "none" || !start) return { text: tg("noSlot"), tone: "bg-gray-50 text-gray-500" };
+    if (key === "none" || !start)
+      return { text: tg(groupByDay === "pickup" ? "noPickupSlot" : "noSlot"), tone: "bg-gray-50 text-gray-500" };
     const date = formatRiyadhDate(start, locale, { weekday: "long", day: "numeric", month: "long" }) ?? key;
     if (key < today) return { text: tg("overdue", { date }), tone: "bg-red-50 text-red-700" };
     if (key === today) return { text: tg("today", { date }), tone: "bg-emerald-50 text-emerald-800" };
@@ -98,9 +99,9 @@ export default async function OrdersTableBody({ orders, offset, groupByDeliveryD
   return (
     <TableBody>
       {orders.map((order: Order, index: number) => {
-        const day = groupByDeliveryDay ? dayOf(order) : null;
+        const day = groupByDay ? dayOf(order) : null;
         const startsDay = day !== null && (index === 0 || dayOf(orders[index - 1]) !== day);
-        const label = startsDay ? dayLabel(day!, order.chosenDeliverySlot?.start) : null;
+        const label = startsDay && groupByDay ? dayLabel(day!, windowOf(order, groupByDay)?.start) : null;
         const district = order.pickup?.address?.area || order.delivery?.address?.area;
         // only what the delivery widgets need crosses to the client
         const deliveryOrder = {

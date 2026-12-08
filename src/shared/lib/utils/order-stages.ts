@@ -1,4 +1,5 @@
 import { OrderStatus } from "@/shared/lib/types/orders/order";
+import type { ScheduleKind } from "./order-schedule";
 
 /**
  * Stages of the orders page: every status belongs to exactly one.
@@ -48,4 +49,16 @@ export function isOrderStage(value: unknown): value is OrderStage {
 export function stageOfStatus(status: string | null | undefined): OrderStage | undefined {
   if (!status) return undefined;
   return ORDER_STAGE_KEYS.find((k) => (ORDER_STAGES[k] as readonly string[]).includes(status));
+}
+
+/**
+ * How a stage's rows are split into days, and sorted: waiting-for-pickup orders by their pickup
+ * time, ready-to-return orders by their delivery time. Other stages keep the server's order.
+ */
+export function scheduleKindOfStage(
+  stage: OrderStage | undefined,
+  status: OrderStatus | OrderStatus[] | undefined,
+): ScheduleKind | undefined {
+  const s = stage ?? stageOfStatus(typeof status === "string" ? status : undefined);
+  return s === "pickup" ? "pickup" : s === "return" ? "delivery" : undefined;
 }

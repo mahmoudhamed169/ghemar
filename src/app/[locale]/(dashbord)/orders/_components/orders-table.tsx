@@ -3,17 +3,18 @@ import OrdersTableHeader from "./orders-table-header";
 import OrdersTableBody from "./orders-table-body";
 import Pagination from "@/shared/components/pagination";
 import { Order } from "@/shared/lib/types/orders/order";
+import { ScheduleKind } from "@/shared/lib/utils/order-schedule";
 
 interface Props {
   orders: Order[];
   page: number;
   pageSize: number;
   totalPages: number;
-  /** "ready to return" stage: split the rows by delivery day */
-  groupByDeliveryDay?: boolean;
+  /** pickup stage: split the rows by pickup day; "ready to return" stage: by delivery day */
+  groupByDay?: ScheduleKind;
 }
 
-export default function OrdersTable({ orders, page, pageSize, totalPages, groupByDeliveryDay }: Props) {
+export default function OrdersTable({ orders, page, pageSize, totalPages, groupByDay }: Props) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-5 flex flex-col gap-4">
       <div className="overflow-x-auto">
@@ -22,7 +23,7 @@ export default function OrdersTable({ orders, page, pageSize, totalPages, groupB
           <OrdersTableBody
             orders={orders}
             offset={(page - 1) * pageSize}
-            groupByDeliveryDay={groupByDeliveryDay}
+            groupByDay={groupByDay}
           />
         </Table>
       </div>

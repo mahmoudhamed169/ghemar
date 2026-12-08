@@ -1,4 +1,29 @@
 {
+  "Schedule": {
+    "title": "Schedule",
+    "subtitle": "Pickups and deliveries day by day, in time order",
+    "today": "Today",
+    "todayWith": "Today — {date}",
+    "tomorrowWith": "Tomorrow — {date}",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "pickups": "Pickup",
+    "deliveries": "Delivery",
+    "time": "Time",
+    "now": "Now",
+    "lateCount": "Late: {count}",
+    "daySummary": "{pickups} pickups · {deliveries} deliveries · {open} to do",
+    "emptyDay": "Nothing scheduled on this day",
+    "unscheduled": "Pickups with no time ({count})",
+    "openOnly": "Showing open orders only. Finished orders will show once the server is updated.",
+    "openOrder": "Open order",
+    "noDriver": "No driver",
+    "pickedUp": "Picked up",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "express": "Express",
+    "bags": "{count, plural, one {# bag} other {# bags}}"
+  },
   "clientName": {
     "missingEn": "English name missing",
     "missingAr": "Arabic name missing"
@@ -234,6 +259,7 @@
     }
   },
   "sidebar": {
+    "schedule": "Schedule",
     "lateOrdersBadge": "Late orders: {count}",
     "analyticsPunctuality": "Driver punctuality",
     "analyticsSubscriptions": "Subscriptions by area",
@@ -474,6 +500,7 @@
       "narrow": "Pick a status:",
       "clearStatus": "All statuses of the stage",
       "days": {
+        "noPickupSlot": "No pickup time yet",
         "today": "Today — {date}",
         "tomorrow": "Tomorrow — {date}",
         "overdue": "Overdue — {date}",

@@ -13,6 +13,9 @@ const ALLOWED: Record<"GET" | "PUT", RegExp[]> = {
     /^drivers\/locations$/,
     /^drivers\/[a-f\d]{24}\/route$/i,
     /^orders\/late-count$/,
+    // the schedule page; the plain list is its fallback while the server has no /orders/schedule
+    /^orders\/schedule$/,
+    /^orders$/,
     /^settings\/driver-app$/,
     /^analytics\/(client-locations|subscriptions-by-area|driver-punctuality)$/,
   ],
