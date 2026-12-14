@@ -5,17 +5,14 @@ import { getCustomers } from "@/shared/lib/services/customers/get-customers";
 import StatCard from "@/shared/components/stats/stat-card";
 import StatsRow from "@/shared/components/stats/stats-row";
 import StatsError from "@/shared/components/stats/stats-error";
+import SubscriberCards from "./subscriber-cards";
 import { CustomersFilter } from "@/shared/lib/types/customers/labels";
 
 interface Props {
   filter: CustomersFilter;
 }
 
-/**
- * Only the total is available from the API today (pagination.total of
- * GET /api/admin/users). Customers with a package and active/inactive counts
- * need a stats endpoint on the backend.
- */
+/** the total follows the table's filters; the subscribers' cards never do */
 export default async function CustomersStats({ filter }: Props) {
   const t = await getTranslations("customers.stats");
 
@@ -25,7 +22,14 @@ export default async function CustomersStats({ filter }: Props) {
     total = pagination.total;
   } catch (error) {
     unstable_rethrow(error);
-    return <StatsError />;
+    return (
+      <div className="space-y-4">
+        <StatsError />
+        <StatsRow>
+          <SubscriberCards />
+        </StatsRow>
+      </div>
+    );
   }
 
   const isFiltered = Object.keys(filter).length > 0;
@@ -40,6 +44,7 @@ export default async function CustomersStats({ filter }: Props) {
         iconColor="text-blue-500"
         iconBg="bg-blue-50"
       />
+      <SubscriberCards />
     </StatsRow>
   );
 }

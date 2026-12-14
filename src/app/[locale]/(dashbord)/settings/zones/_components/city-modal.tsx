@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -32,7 +32,10 @@ export default function CityModal({ open, onOpenChange, initialData }: CityModal
   const { mutate: updateCity, isPending: updating } = useUpdateCity();
   const isPending = creating || updating;
 
-  useEffect(() => {
+  // the form starts again when the window opens or gets another record
+  const [source, setSource] = useState<{ open: boolean; initialData: typeof initialData } | null>(null);
+  if (!source || source.open !== open || source.initialData !== initialData) {
+    setSource({ open, initialData });
     if (initialData) {
       setForm({
         name: initialData.name, nameAr: initialData.nameAr,
@@ -45,7 +48,7 @@ export default function CityModal({ open, onOpenChange, initialData }: CityModal
     } else {
       setForm(INITIAL);
     }
-  }, [initialData, open]);
+  }
 
   const set = (field: string, value: unknown) =>
     setForm((p) => ({ ...p, [field]: value }));

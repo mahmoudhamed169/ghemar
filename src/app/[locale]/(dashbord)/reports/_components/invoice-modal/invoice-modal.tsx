@@ -13,6 +13,7 @@ import InvoiceDeferredDetails from "./invoice-deferred-details";
 export interface InvoiceData {
   invoiceId: string;
   clientName: string;
+  clientPhone?: string;
   orderNumber: number | string;
   driverName: string;
   date: string;
@@ -75,6 +76,7 @@ export default function InvoiceModal({
         ) : null}
         <InvoiceInfoGrid
           clientName={invoice.clientName}
+          clientPhone={invoice.clientPhone}
           orderNumber={invoice.orderNumber}
           driverName={invoice.driverName}
           date={invoice.date}

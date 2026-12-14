@@ -209,13 +209,12 @@ const UNIFIED_FLOW_SECTIONS: FlowSection[] = [
 // ─── Flow preview ─────────────────────────────────────────────────────────────
 
 function FlowPreview({ sections }: { sections: FlowSection[] }) {
-  let stepCounter = 0
-
   return (
     <div className="space-y-1">
       {sections.map((section, sectionIdx) => {
-        const sectionStart = stepCounter
-        stepCounter += section.statuses.length
+        const sectionStart = sections
+          .slice(0, sectionIdx)
+          .reduce((steps, { statuses }) => steps + statuses.length, 0)
         const isLast = sectionIdx === sections.length - 1
 
         return (

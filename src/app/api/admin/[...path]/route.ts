@@ -16,10 +16,13 @@ const ALLOWED: Record<"GET" | "PUT", RegExp[]> = {
     // the schedule page; the plain list is its fallback while the server has no /orders/schedule
     /^orders\/schedule$/,
     /^orders$/,
+    /^orders\/[a-f\d]{24}\/route$/i,
     /^settings\/driver-app$/,
     /^analytics\/(client-locations|subscriptions-by-area|driver-punctuality)$/,
+    /^analytics\/(subscribers-summary|clients|new-clients|growth|growth\/daily|renewals|districts)$/,
+    /^follow-ups(\/(count|stats))?$/,
   ],
-  PUT: [/^settings\/driver-app$/],
+  PUT: [/^settings\/driver-app$/, /^follow-ups\/[a-f\d]{24}$/i],
 };
 
 type Context = { params: Promise<{ path: string[] }> };

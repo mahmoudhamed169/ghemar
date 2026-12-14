@@ -10,6 +10,7 @@ declare module "next-auth" {
       image?: string | null
       phone: string
       role: string
+      isBranchAdmin?: boolean
     }
     accessToken: string
     refreshToken: string
@@ -21,6 +22,7 @@ declare module "next-auth" {
     name: string
     phone: string
     role: string
+    isBranchAdmin?: boolean
     accessToken: string
     refreshToken: string
     isProfileComplete: boolean
@@ -33,6 +35,7 @@ declare module "next-auth/jwt" {
     name: string
     phone: string
     role: string
+    isBranchAdmin?: boolean
     accessToken: string
     refreshToken: string
     isProfileComplete: boolean

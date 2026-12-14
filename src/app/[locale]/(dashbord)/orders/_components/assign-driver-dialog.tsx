@@ -32,13 +32,15 @@ export default function AssignDriverDialog({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Reset local state when dialog closes
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (!open) {
       setSelectedId(null);
       setSearch("");
       setDebouncedSearch("");
     }
-  }, [open]);
+  }
 
   // Cleanup pending debounce on unmount
   useEffect(() => () => clearTimeout(debounceRef.current), []);

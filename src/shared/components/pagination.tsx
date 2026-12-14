@@ -7,15 +7,18 @@ import { Suspense } from "react";
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
+  /** for lists that keep their page themselves; by default the page goes to `?page=` */
+  onPageChange?: (page: number) => void;
 }
 
-function PaginationInner({ currentPage, totalPages }: PaginationProps) {
+function PaginationInner({ currentPage, totalPages, onPageChange }: PaginationProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations("pagination");
 
   function goToPage(page: number) {
+    if (onPageChange) return onPageChange(page);
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(page));
     router.push(`${pathname}?${params.toString()}`);
@@ -39,7 +42,7 @@ function PaginationInner({ currentPage, totalPages }: PaginationProps) {
   }
 
   return (
-    <div className="flex items-center justify-center gap-1 py-4" dir="rtl">
+    <div className="flex items-center justify-center gap-1 py-4">
       <Button
         variant="outline"
         className="h-10 px-4 rounded-lg text-sm"

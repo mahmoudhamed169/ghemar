@@ -28,6 +28,12 @@ export function getInvoicePackageName(invoice: Invoice, locale = "ar") {
     : invoice.packageId.name || invoice.packageId.nameAr || "-";
 }
 
+/** one name, for prints and messages; undefined when there is none (or the account was deleted) */
+export function getInvoiceClientName(invoice: Pick<Invoice, "user">) {
+  const { user } = invoice;
+  return user?.name || user?.nameAr || user?.nameEn || undefined;
+}
+
 /** orderId comes back either as a plain id or as a populated order object */
 export function getInvoiceOrderNumber(invoice: Invoice) {
   const order = invoice.orderId;
@@ -71,7 +77,8 @@ export function mapInvoiceToInvoiceData(
 ): InvoiceData {
   return {
     invoiceId: invoice._id,
-    clientName: invoice.user?.name || "-",
+    clientName: getInvoiceClientName(invoice) ?? "-",
+    clientPhone: invoice.user?.phone,
     orderNumber: getInvoiceOrderNumber(invoice) || invoice.packageId?._id || "-",
     driverName: getPaymentMethodLabel(invoice, locale),
     date: formatInvoiceDate(invoice.createdAt, locale),

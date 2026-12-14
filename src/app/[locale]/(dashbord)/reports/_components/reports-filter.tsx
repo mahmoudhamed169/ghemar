@@ -29,6 +29,7 @@ import { Invoice } from "@/shared/lib/types/reports/invoice";
 import {
   formatAmount,
   formatInvoiceDate,
+  getInvoiceClientName,
   getInvoiceOrderNumber,
   getPaymentMethodLabel,
   getInvoicePackageName,
@@ -80,6 +81,7 @@ function buildInvoiceHtml(invoice: ReturnType<typeof mapInvoiceToInvoiceData>, i
 
   const infoRows = [
     { label: "اسم العميل", value: invoice.clientName },
+    { label: "رقم الجوال", value: `<span dir="ltr">${invoice.clientPhone || "-"}</span>` },
     { label: "رقم الطلب", value: String(invoice.orderNumber) },
     { label: "طريقة الدفع", value: invoice.driverName },
     { label: "تاريخ الخدمة", value: invoice.date },
@@ -213,7 +215,9 @@ ${invoiceLayouts}
 function exportToExcel(invoices: Invoice[]) {
   const rows = invoices.map((inv) => ({
     "رقم الفاتورة": inv._id,
-    "اسم العميل": inv.user?.name ?? "-",
+    "اسم العميل": getInvoiceClientName(inv) ?? "-",
+    // text, so Excel keeps the + and every digit
+    "رقم الجوال": inv.user?.phone ?? "-",
     "رقم الطلب": getInvoiceOrderNumber(inv) || "-",
     "الباقة": getInvoicePackageName(inv, "ar"),
     "تاريخ الإنشاء": formatInvoiceDate(inv.createdAt, "ar"),

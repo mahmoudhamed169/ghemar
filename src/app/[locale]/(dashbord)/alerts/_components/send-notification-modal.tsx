@@ -23,6 +23,8 @@ import {
 import { RecipientRole } from "@/shared/lib/types/notifications/notification";
 import { useCustomerLabels } from "@/shared/lib/hooks/customers/use-customer-labels";
 import { useCreateNotification } from "@/shared/lib/hooks/notifications/use-create-notification";
+import { NotificationTemplate, TemplateAudience } from "@/shared/lib/utils/notification-templates";
+import NotificationTemplates from "./notification-templates";
 
 
 interface AudienceOption {
@@ -70,6 +72,10 @@ export default function SendNotificationModal({
   const [selectedRole, setSelectedRole] = useState<RecipientRole>("client");
   const [form, setForm] = useState<FormState>(INITIAL);
   const [labelId, setLabelId] = useState("all");
+  const [templateId, setTemplateId] = useState<string | null>(null);
+
+  const role = isIndividual ? (fixedRole ?? "client") : selectedRole;
+  const audience: TemplateAudience = role === "admin" ? "all" : role;
 
   // labels only narrow a broadcast to clients
   const canPickLabel = !isIndividual && selectedRole === "client";
@@ -90,13 +96,21 @@ export default function SendNotificationModal({
   const handleChange = (field: keyof FormState, val: string) =>
     setForm((prev) => ({ ...prev, [field]: val }));
 
+  const handleTemplate = (template: NotificationTemplate | null) => {
+    setTemplateId(template?.id ?? null);
+    // removing the chosen template leaves its text in the form
+    if (!template) return;
+    const { title, titleAr, body, bodyAr } = template;
+    setForm({ title, titleAr, body, bodyAr });
+  };
+
   const handleSend = () => {
     if (!isValid) return;
 
     createNotification(
       {
         recipientId: isIndividual ? recipientId! : "all",
-        recipientRole: isIndividual ? (fixedRole ?? "client") : selectedRole,
+        recipientRole: role,
         title: form.title.trim(),
         titleAr: form.titleAr.trim(),
         body: form.body.trim(),
@@ -108,6 +122,7 @@ export default function SendNotificationModal({
         onSuccess: () => {
           setForm(INITIAL);
           setLabelId("all");
+          setTemplateId(null);
           onOpenChange(false);
         },
       },
@@ -116,14 +131,14 @@ export default function SendNotificationModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px] rounded-2xl p-8">
+      <DialogContent className="sm:max-w-[560px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-5 sm:p-8">
         <DialogHeader className="mb-4">
           <DialogTitle className="text-2xl font-bold text-[#000709] mt-2">
             {t("title")}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           {/* Audience Selector — hidden in individual mode */}
           {!isIndividual && (
             <div className="flex flex-col gap-2">
@@ -180,6 +195,14 @@ export default function SendNotificationModal({
               </Select>
             </div>
           )}
+
+          <NotificationTemplates
+            audience={audience}
+            text={form}
+            isComplete={isValid}
+            selectedId={templateId}
+            onSelect={handleTemplate}
+          />
 
           {/* Title AR + EN */}
           <div className="grid grid-cols-2 gap-4">

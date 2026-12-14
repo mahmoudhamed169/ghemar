@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -47,7 +47,10 @@ export default function BranchModal({ open, onOpenChange, cities, initialData }:
   const { mutate: updateBranch, isPending: updating } = useUpdateBranch();
   const isPending = creating || updating;
 
-  useEffect(() => {
+  // the form starts again when the window opens or gets another record
+  const [source, setSource] = useState<{ open: boolean; initialData: typeof initialData } | null>(null);
+  if (!source || source.open !== open || source.initialData !== initialData) {
+    setSource({ open, initialData });
     if (initialData) {
       setForm({
         name: initialData.name,
@@ -65,7 +68,7 @@ export default function BranchModal({ open, onOpenChange, cities, initialData }:
       setForm(INITIAL_FORM);
       setAreas([]);
     }
-  }, [initialData, open]);
+  }
 
   const setField = (field: keyof Omit<CreateBranchInput, "areas">, value: string) =>
     setForm((p) => ({ ...p, [field]: value }));

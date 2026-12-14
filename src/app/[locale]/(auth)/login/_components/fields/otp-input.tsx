@@ -68,7 +68,7 @@ export default function OtpInput({ value, onChange, error, disabled }: Props) {
   // ترجم الـ key لو كانت key معروفة، وإلا اعرضها كما هي
   const translatedError = error
     ? error.startsWith("login-page.validation.")
-      ? t(error.replace("login-page.validation.", "") as any)
+      ? t(error.replace("login-page.validation.", ""))
       : error
     : undefined
 

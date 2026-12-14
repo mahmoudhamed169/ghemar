@@ -35,7 +35,7 @@ function CustomerFiltersInner() {
 
   const isSuperAdmin = checkIsSuperAdmin(
     session?.user?.role,
-    (session?.user as any)?.isBranchAdmin,
+    session?.user?.isBranchAdmin,
   );
 
   const [branches, setBranches] = useState<Branch[]>([]);

@@ -43,7 +43,9 @@
       "allDrivers": "All drivers",
       "loadError": "Couldn't load the data, try again",
       "retry": "Retry",
-      "range": "{from} to {to}"
+      "range": "{from} to {to}",
+      "branch": "Branch",
+      "allBranches": "All branches"
     },
     "clientsMap": {
       "title": "Clients map",
@@ -172,7 +174,41 @@
       "pointsCount": "{count} points",
       "eventPickup": "Pickup from client",
       "eventDelivery": "Delivery to client",
-      "legendRoute": "Route"
+      "legendRoute": "Route",
+      "dayOrders": "The day's orders",
+      "dayOrdersHint": "Open an order to see its trips on their own"
+    },
+    "order": {
+      "title": "Order tracking",
+      "openOrder": "Order page",
+      "refreshing": "Updates every 20 seconds",
+      "legendPickup": "Pickup trips",
+      "legendDelivery": "Delivery trips",
+      "legendDashed": "Driver on the way to collect",
+      "totalDistance": "Total distance",
+      "totalDuration": "Total time",
+      "noLegs": "The driver hasn't set off for this order yet",
+      "legs": {
+        "to_pickup": "To the client for pickup",
+        "to_laundry": "From the client to the laundry",
+        "to_laundry_pickup": "To the laundry to collect",
+        "to_customer": "From the laundry to the client"
+      },
+      "driver": "Driver",
+      "time": "Time",
+      "duration": "Duration",
+      "distance": "Distance",
+      "now": "now",
+      "inProgress": "In progress",
+      "expired": "Tracking is only kept for {days} days",
+      "no_points": "No tracking was recorded for this trip",
+      "approximate": "Approximate time: the status was changed by an admin or the system",
+      "truncated": "This trip is longer than 24 hours; only the first 24 are shown",
+      "sharedWith": "This trip also carried:",
+      "client": "Client's address",
+      "clientPickup": "Pickup address",
+      "clientDelivery": "Delivery address",
+      "laundry": "Laundry"
     }
   },
   "login-page": {
@@ -217,7 +253,10 @@
       "vsLastMonth": "vs last month",
       "vsPrevious": "vs previous period",
       "driversOf": "{active} of {total}",
-      "activityRate": "Activity rate"
+      "activityRate": "Activity rate",
+      "currentSubscribers": "Current subscribers",
+      "ofClients": "of {total} clients",
+      "subscribersError": "Couldn't load this number"
     },
     "summary": {
       "title": "All-time totals",
@@ -288,7 +327,10 @@
     "settingsTerms": "Terms & Conditions",
     "settingsZones": "Delivery Zones",
     "settingsBranches": "Branches",
-    "settingsContact": "Contact Info"
+    "settingsContact": "Contact Info",
+    "analyticsGrowth": "Growth & subscribers",
+    "followUps": "Renewal follow-ups",
+    "followUpsBadge": "New follow-ups: {count}"
   },
   "pagination": {
     "prev": "Previous",
@@ -463,7 +505,12 @@
     "stats": {
       "totalCustomers": "Total customers",
       "allCustomers": "All registered customers",
-      "matchingFilters": "Matching current search & filters"
+      "matchingFilters": "Matching current search & filters",
+      "currentSubscribers": "Current subscribers",
+      "formerSubscribers": "Former subscribers",
+      "unusedBags": "Unused bags",
+      "notFiltered": "Overall figure, filters don't apply",
+      "subscribersError": "Couldn't load this number"
     }
   },
   "orders": {
@@ -492,11 +539,26 @@
       "open": "Open order"
     },
     "stages": {
-      "all": { "label": "All orders", "hint": "No filter" },
-      "pickup": { "label": "Waiting for pickup", "hint": "New, assigning a driver, or driver on the way" },
-      "laundry": { "label": "With driver / at laundry", "hint": "Picked up, sorting, or washing" },
-      "return": { "label": "Ready to return", "hint": "Done — sorted by delivery time" },
-      "done": { "label": "Finished", "hint": "Delivered, cancelled, or with a problem" },
+      "all": {
+        "label": "All orders",
+        "hint": "No filter"
+      },
+      "pickup": {
+        "label": "Waiting for pickup",
+        "hint": "New, assigning a driver, or driver on the way"
+      },
+      "laundry": {
+        "label": "With driver / at laundry",
+        "hint": "Picked up, sorting, or washing"
+      },
+      "return": {
+        "label": "Ready to return",
+        "hint": "Done — sorted by delivery time"
+      },
+      "done": {
+        "label": "Finished",
+        "hint": "Delivered, cancelled, or with a problem"
+      },
       "narrow": "Pick a status:",
       "clearStatus": "All statuses of the stage",
       "days": {
@@ -608,7 +670,8 @@
       "needs_bags_delivery": "Needs Empty Bags",
       "delivery_time_chosen": "Customer Chose Slot",
       "delivery_time_not_chosen": "Slot Not Chosen",
-      "pickup_slot": "Booked pickup window"
+      "pickup_slot": "Booked pickup window",
+      "track_order": "Track order"
     },
     "actions": {
       "view_details": "View Details",
@@ -1099,6 +1162,20 @@
       "markAllReadError": "Couldn't mark notifications as read, please try again",
       "muteSound": "Mute notification sound",
       "unmuteSound": "Unmute notification sound"
+    },
+    "templates": {
+      "title": "Ready-made templates",
+      "hint": "Choose a template and edit the text before sending. Templates are kept in this browser only.",
+      "empty": "No templates for this audience. Write a notification and save it as one.",
+      "saveNew": "Save as a new template",
+      "update": "Update this template",
+      "remove": "Delete template: {title}",
+      "restore": "Restore the original templates",
+      "saved": "Template saved",
+      "removed": "Template deleted",
+      "restored": "Original templates restored",
+      "undo": "Undo",
+      "saveError": "Couldn't save in this browser"
     }
   },
   "SentNotifications": {
@@ -1406,7 +1483,8 @@
       "vat": "VAT",
       "total": "Total",
       "printPdf": "Print / Save PDF",
-      "loading": "Loading invoice..."
+      "loading": "Loading invoice...",
+      "clientPhone": "Phone"
     }
   },
   "Bags": {
@@ -1913,5 +1991,227 @@
   "stats": {
     "error": "Couldn't load statistics",
     "retry": "Try again"
+  },
+  "Growth": {
+    "title": "Growth & subscribers",
+    "subtitle": "Current subscribers, new clients, renewals and district opportunities",
+    "asOf": "Last updated: {time}",
+    "cards": {
+      "current": "Current subscribers",
+      "giftOnly": "Plus those with gift bags only: {count}",
+      "unusedBags": "Unused bags",
+      "bagsSplit": "Paid {paid} / gift {gift}",
+      "expiring": "Bags expiring within {days} days",
+      "expiringClients": "Held by {count} clients · open follow-ups",
+      "former": "Former subscribers",
+      "formerHint": "Subscribed before, no bags left"
+    },
+    "states": {
+      "title": "Clients by state",
+      "total": "All clients",
+      "totalMeaning": "The sum of all the states",
+      "current": {
+        "name": "Current subscriber",
+        "meaning": "Has bags from a paid package"
+      },
+      "gift_only": {
+        "name": "Gift bags",
+        "meaning": "All their bags are gifts, added by hand, from a free coupon or points"
+      },
+      "finishing": {
+        "name": "Finished, order in progress",
+        "meaning": "No bags left, with an order not delivered yet"
+      },
+      "former": {
+        "name": "Former subscriber",
+        "meaning": "Subscribed before, no bags and no open order"
+      },
+      "gift_finished": {
+        "name": "Gift used up",
+        "meaning": "Used gift bags and never subscribed"
+      },
+      "registered": {
+        "name": "Registered only",
+        "meaning": "Never had a bag"
+      }
+    },
+    "clients": {
+      "search": "Search by name, phone or code",
+      "close": "Close the list",
+      "empty": "No clients",
+      "client": "Client",
+      "district": "District",
+      "state": "State",
+      "bags": "Available bags",
+      "bagsSplit": "Paid {paid} / gift {gift}",
+      "expiring": "{count} expire {date}",
+      "subscriptions": "Subscriptions",
+      "orders": "Orders",
+      "revenue": "Revenue",
+      "money": "SAR {value}",
+      "registeredAt": "Registered",
+      "firstUsedAt": "First pickup",
+      "lastOrder": "Last order",
+      "lastDeliveredAt": "Last delivery"
+    },
+    "period": {
+      "label": "Period",
+      "today": "Today",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "month": "This month",
+      "custom": "From / to",
+      "from": "From",
+      "to": "To",
+      "hint": "The period changes growth, new clients, renewals and the daily snapshot. A period still running is compared with the same share of the one before.",
+      "errors": {
+        "incomplete": "Choose both dates",
+        "order": "The end date is before the start",
+        "tooLong": "One year at most"
+      }
+    },
+    "newClients": {
+      "title": "New clients",
+      "definition": "A new client is one whose first order was actually picked up in the period, not one who only registered.",
+      "count": "New clients",
+      "previous": "Previous period: {count} ({from} – {to})",
+      "stillSubscribed": "Still subscribed now",
+      "cameBack": "Made more than one order",
+      "ofNew": "{percent} of the new clients"
+    },
+    "growth": {
+      "title": "Growth",
+      "comparison": "{from} to {to}, compared with {previousFrom} to {previousTo}",
+      "subscribersStart": "Start",
+      "newSubscribers": "New",
+      "returned": "Returned",
+      "stopped": "Stopped",
+      "subscribersEnd": "End",
+      "growthRate": "Growth rate",
+      "churnRate": "Churn rate",
+      "previously": "Previous period: {value}",
+      "renewals": "Renewals",
+      "renewalsHint": "Bought another package before stopping, or within 7 days of running out",
+      "revenue": "Package revenue",
+      "revenueHint": "Packages only; a deferred invoice counts once it is paid",
+      "money": "SAR {value}",
+      "newClients": "New clients",
+      "registrations": "New registrations",
+      "monthlyTitle": "Last 12 months",
+      "monthlyHint": "Past months are worked out from the recorded orders and subscriptions",
+      "chartSubscribers": "Subscribers at the end of each month",
+      "chartMoves": "New, returned and stopped",
+      "showTable": "Show the figures as a table",
+      "month": "Month"
+    },
+    "daily": {
+      "title": "Daily snapshot",
+      "note": "Recorded every day at 11:55 pm",
+      "noCity": "Snapshots are kept per branch, so the city filter doesn't change them",
+      "current": "Current subscribers",
+      "unusedBags": "Unused bags",
+      "empty": "Data starts building up from the first day of operation"
+    },
+    "renewals": {
+      "title": "Renewals by package",
+      "note": "Packages that ended in the period. \"May still renew\" = ended less than {days} days ago, so the rate of recent periods can still go up.",
+      "package": "Package",
+      "ended": "Ended",
+      "renewed": "Renewed",
+      "pending": "May still renew",
+      "notRenewed": "Not renewed",
+      "usedUp": "Used up",
+      "expired": "Expired",
+      "percent": "Renewal rate",
+      "total": "Total",
+      "empty": "No packages ended in this period"
+    },
+    "districts": {
+      "title": "District opportunities",
+      "note": "The highlighted districts have the most clients who never subscribed: the best places to advertise. Click a column to sort.",
+      "name": "District",
+      "unknown": "Unknown district",
+      "opportunity": "Advertise here",
+      "totalClients": "Clients",
+      "currentSubscribers": "Current",
+      "formerSubscribers": "Former",
+      "neverSubscribed": "Never subscribed",
+      "subscriberPercent": "Subscriber rate",
+      "revenue": "Revenue",
+      "money": "SAR {value}",
+      "empty": "No districts",
+      "showAll": "Show all districts ({count})",
+      "showLess": "Show less"
+    }
+  },
+  "FollowUps": {
+    "title": "Renewal follow-ups",
+    "subtitle": "Clients who need a call or a message. Once a client subscribes they leave the list by themselves within 5 minutes.",
+    "stats": {
+      "summary": "We contacted {contacted}; {subscribed} of them subscribed ({percent})",
+      "details": "Ordered: {ordered} · not interested: {notInterested}",
+      "none": "No one has been contacted yet",
+      "period": "Last 30 days"
+    },
+    "reason": "Reason",
+    "allReasons": "All reasons",
+    "waiting": "New follow-ups nobody handled yet",
+    "status": "Status",
+    "search": "Search by name, phone or code",
+    "empty": "No follow-ups here",
+    "emptySearch": "Nothing matches your search",
+    "deletedClient": "Deleted account",
+    "lastOrder": "Last order:",
+    "closedAt": "Closed {date}",
+    "handledBy": "by {name}",
+    "call": "Call",
+    "whatsappButton": "WhatsApp",
+    "markContacted": "Contacted",
+    "markNotInterested": "Not interested",
+    "reopen": "Back to new",
+    "saved": "Follow-up updated",
+    "note": {
+      "add": "Note",
+      "edit": "Edit note",
+      "placeholder": "Write a note about this follow-up",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "reasons": {
+      "finished": "Finished, not renewed",
+      "expired": "Expired",
+      "expiring_soon": "Expiring soon",
+      "last_bag": "One bag left",
+      "idle": "Has bags, not ordering"
+    },
+    "statuses": {
+      "open": "New",
+      "contacted": "Contacted",
+      "not_interested": "Not interested",
+      "closed": "Closed",
+      "all": "All open"
+    },
+    "outcomes": {
+      "subscribed": "Subscribed",
+      "ordered": "Ordered",
+      "superseded": "Moved to another reason",
+      "cleared": "Reason no longer applies"
+    },
+    "details": {
+      "finished": "Last delivery {date}",
+      "expired": "Bags expired on {date}",
+      "expiring_soon": "{count, plural, one {1 bag expires} other {{number} bags expire}} on {date}",
+      "last_bag": "Last order {date}",
+      "idle": "Has {count, plural, one {1 bag} other {{number} bags}}, last active {date}"
+    },
+    "whatsapp": {
+      "hello": "Hello {name},",
+      "helloNoName": "Hello,",
+      "finished": "you have used all your Ghimar bags. Would you like to renew your package?",
+      "expired": "your Ghimar bags have expired. Would you like to subscribe to a new package?",
+      "expiring_soon": "some of your Ghimar bags expire soon. Shall we pick up your laundry before they do?",
+      "last_bag": "you have one Ghimar bag left. Would you like to renew your package now?",
+      "idle": "we miss you! You still have Ghimar bags ready to use. Shall we pick up your laundry?"
+    }
   }
 }

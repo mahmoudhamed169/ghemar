@@ -156,11 +156,11 @@ export function DriverSelect({
 }
 
 /** an inline error with a retry button */
-export function LoadError({ onRetry }: { onRetry: () => void }) {
+export function LoadError({ onRetry, message }: { onRetry: () => void; message?: string }) {
   const t = useTranslations("Analytics.common");
   return (
     <div className="bg-white rounded-xl border border-red-100 px-4 py-3 text-sm text-red-700 flex items-center gap-3">
-      {t("loadError")}
+      {message || t("loadError")}
       <button type="button" onClick={onRetry} className="font-semibold underline">
         {t("retry")}
       </button>

@@ -47,9 +47,9 @@ export default function SidebarContent({ onClose }: SidebarContentProps) {
               {session?.user?.name ?? "..."}
             </p>
             <p className="text-white/50 text-sm truncate">
-              {(session?.user as any)?.role === "admin"
+              {session?.user?.role === "admin"
                 ? "مدير النظام"
-                : (session?.user as any)?.role ?? ""}
+                : session?.user?.role ?? ""}
             </p>
           </div>
         </div>

@@ -19,7 +19,9 @@ import {
   Handshake,
   Check,
   CalendarClock,
+  Route,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { usePieceTypeLabel } from "@/shared/lib/hooks/orders/use-piece-type-label";
 import { formatRiyadhDate, formatRiyadhSlot, formatRiyadhTime } from "@/shared/lib/utils/riyadh-time";
@@ -329,6 +331,17 @@ export default function OrderDetailsSheet({
             >
               {statusLabel}
             </Badge>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 border-gray-200 hover:bg-gray-50 text-[#0C6175]"
+            >
+              <Link href={`/tracking/order/${encodeURIComponent(order._id)}`}>
+                <Route className="w-4 h-4" />
+                {t("track_order")}
+              </Link>
+            </Button>
             <Button
               variant="outline"
               size="sm"

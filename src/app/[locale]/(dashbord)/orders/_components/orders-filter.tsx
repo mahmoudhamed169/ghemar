@@ -25,7 +25,7 @@ function OrdersFiltersInner() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const { data: session } = useSession()
-  const isSuperAdmin = checkIsSuperAdmin(session?.user?.role, (session?.user as any)?.isBranchAdmin)
+  const isSuperAdmin = checkIsSuperAdmin(session?.user?.role, session?.user?.isBranchAdmin)
 
   const branchName = (b: Branch) => (locale === "ar" ? b.nameAr || b.name : b.name)
 

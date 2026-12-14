@@ -4,7 +4,10 @@ export interface InvoiceUser {
   _id: string;
   phone?: string;
   email?: string;
-  name?: string;
+  name?: string | null;
+  nameAr?: string | null;
+  nameEn?: string | null;
+  clientCode?: string | null;
 }
 
 export interface InvoicePackage {
@@ -48,7 +51,8 @@ export interface DeferredInfo {
 
 export interface Invoice {
   _id: string;
-  user?: InvoiceUser;
+  /** null when the client's account was deleted */
+  user?: InvoiceUser | null;
   packageId?: InvoicePackage;
   /** the API returns either the raw id or the populated order */
   orderId?: string | InvoiceOrder | null;
