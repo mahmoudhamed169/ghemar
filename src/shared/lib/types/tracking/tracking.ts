@@ -90,6 +90,53 @@ export interface DriverRouteResponse {
   data: DriverRoute;
 }
 
+/* ── GET /api/admin/orders/:id/route ── */
+
+export type OrderLegKey = "to_pickup" | "to_laundry" | "to_laundry_pickup" | "to_customer";
+
+export interface OrderRouteLeg {
+  key: OrderLegKey;
+  phase: "pickup" | "delivery";
+  driver: { _id: string; name: string | null; phone: string | null };
+  from: string;
+  to: string;
+  inProgress: boolean;
+  /** an admin or the system changed the status: the times may not be the real ones */
+  approximate: boolean;
+  /** longer than 24 h: only its first 24 h are here */
+  truncated: boolean;
+  points: RoutePoint[];
+  pointsCount: number;
+  /** why there are no points */
+  unavailableReason: "expired" | "no_points" | null;
+  distanceKm: number;
+  durationMinutes: number;
+  stops: RouteStop[];
+  /** the driver's other orders during the same trip */
+  sharedWith: { orderId: string; orderNumber: string }[];
+}
+
+export interface OrderRoute {
+  orderId: string;
+  orderNumber: string;
+  status: OrderStatus;
+  /** days the driver's points are kept */
+  retentionDays: number;
+  places: {
+    pickup: LatLng | null;
+    delivery: LatLng | null;
+    laundry: (LatLng & { name: string; nameAr: string | null }) | null;
+  };
+  totals: { distanceKm: number; durationMinutes: number };
+  legs: OrderRouteLeg[];
+  events: { status: OrderStatus; at: string; location: LatLng | null }[];
+}
+
+export interface OrderRouteResponse {
+  success: boolean;
+  data: OrderRoute;
+}
+
 /* ── GET /api/admin/orders/late-count ── */
 
 export interface LateCountResponse {

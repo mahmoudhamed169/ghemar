@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -43,7 +43,10 @@ export default function AdminModal({
   const { mutate: updateAdmin, isPending: updating } = useUpdateAdmin();
   const isPending = creating || updating;
 
-  useEffect(() => {
+  // the form starts again when the window opens or gets another record
+  const [source, setSource] = useState<{ open: boolean; initialData: typeof initialData } | null>(null);
+  if (!source || source.open !== open || source.initialData !== initialData) {
+    setSource({ open, initialData });
     if (open) {
       setForm(
         initialData
@@ -56,7 +59,7 @@ export default function AdminModal({
           : EMPTY_FORM,
       );
     }
-  }, [initialData, open]);
+  }
 
   const setField = (field: keyof typeof form, value: string) =>
     setForm((p) => ({ ...p, [field]: value }));

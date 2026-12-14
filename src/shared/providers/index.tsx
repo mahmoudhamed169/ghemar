@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import type { AbstractIntlMessages } from "next-intl";
 import NextIntlProvider from "./components/next-intl.provider";
 import ReactQueryProvider from "./components/react-query.prodvider";
 import NextAuthProvider from "./components/next-auth-provider";
@@ -10,7 +11,7 @@ import { Toaster } from "sonner";
 interface ProvidersProps {
   children: React.ReactNode;
   locale?: string;
-  messages?: Record<string, any>;
+  messages?: AbstractIntlMessages;
 }
 
 export default function Providers({

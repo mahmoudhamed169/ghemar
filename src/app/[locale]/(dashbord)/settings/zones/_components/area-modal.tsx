@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -54,7 +54,10 @@ export default function AreaModal({ open, onOpenChange, cityId, initialData }: A
   const { mutate: updateArea, isPending: updating } = useUpdateArea();
   const isPending = creating || updating;
 
-  useEffect(() => {
+  // the form starts again when the window opens or gets another record
+  const [source, setSource] = useState<{ open: boolean; initialData: typeof initialData } | null>(null);
+  if (!source || source.open !== open || source.initialData !== initialData) {
+    setSource({ open, initialData });
     if (initialData) {
       setForm({
         name: initialData.name,
@@ -67,7 +70,7 @@ export default function AreaModal({ open, onOpenChange, cityId, initialData }: A
     } else {
       setForm(INITIAL);
     }
-  }, [initialData, open]);
+  }
 
   const set = <K extends keyof CreateAreaInput>(field: K, value: CreateAreaInput[K]) =>
     setForm((p) => ({ ...p, [field]: value }));

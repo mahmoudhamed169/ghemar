@@ -185,6 +185,8 @@ export default function RouteViewer() {
 
   const pct = (ms: number) => (endMs > startMs ? ((ms - startMs) / (endMs - startMs)) * 100 : 0);
   const events = route?.events ?? [];
+  // each order once, in the order the driver first touched them
+  const dayOrders = [...new Map(events.map((e) => [e.orderId, e.orderNumber]))];
   const durationText = route
     ? route.stats.durationMinutes >= 60
       ? tc("hoursMinutes", {
@@ -307,6 +309,27 @@ export default function RouteViewer() {
           </ul>
         )}
       </div>
+
+      {/* ── the day's orders, each with its own map ── */}
+      {dayOrders.length > 0 && (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2">
+          <h2 className="text-sm font-bold text-gray-700">{t("dayOrders")}</h2>
+          <p className="text-xs text-gray-500">{t("dayOrdersHint")}</p>
+          <ul className="flex flex-wrap gap-2">
+            {dayOrders.map(([orderId, orderNumber]) => (
+              <li key={orderId}>
+                <Link
+                  href={`/tracking/order/${encodeURIComponent(orderId)}`}
+                  dir="ltr"
+                  className="inline-flex h-9 items-center rounded-lg border border-gray-200 px-3 text-sm font-semibold text-[#0C6175] hover:bg-gray-50"
+                >
+                  {orderNumber}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* ── timeline ── */}
       {route && points.length > 0 && (

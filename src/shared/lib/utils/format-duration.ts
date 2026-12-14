@@ -25,6 +25,16 @@ export function formatDuration(ms: number, locale: string) {
   }).format(value as number);
 }
 
+/** a 0–100 percent in the page's language; "—" when there was nothing to compare with */
+export function formatPercent(value: number | null | undefined, locale: string, signed = false) {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat(localeTag(locale), {
+    style: "percent",
+    maximumFractionDigits: 1,
+    signDisplay: signed ? "exceptZero" : "auto",
+  }).format(value / 100);
+}
+
 /** a number in the page's language, e.g. 2.69 → "٢٫٦٩" in Arabic */
 export function formatNumber(value: number, locale: string, maximumFractionDigits = 0) {
   return new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits }).format(value);

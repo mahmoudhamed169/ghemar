@@ -1,9 +1,9 @@
 "use client";
-import { useSession } from "next-auth/react";
 import NavItem from "./nav-item";
 import LateOrdersBadge from "./late-orders-badge";
+import FollowUpsBadge from "./follow-ups-badge";
 import { navItems } from "./nav-items";
-import { checkIsSuperAdmin } from "@/shared/lib/utils/is-super-admin";
+import { useIsSuperAdmin } from "@/shared/lib/hooks/use-is-super-admin";
 import { useRealtimeNotifications } from "@/shared/providers/components/realtime-notifications-provider";
 
 interface NavListProps {
@@ -11,9 +11,8 @@ interface NavListProps {
 }
 
 export default function NavList({ onClose }: NavListProps) {
-  const { data: session } = useSession();
   const { unreadCount } = useRealtimeNotifications();
-  const isSuperAdmin = checkIsSuperAdmin(session?.user?.role, (session?.user as any)?.isBranchAdmin);
+  const isSuperAdmin = useIsSuperAdmin();
 
   const visibleItems = navItems
     .filter((item) => !item.superAdminOnly || isSuperAdmin)
@@ -31,7 +30,13 @@ export default function NavList({ onClose }: NavListProps) {
           key={item.href}
           {...item}
           badge={item.href === "/alerts" ? unreadCount : undefined}
-          extra={item.href === "/orders" ? <LateOrdersBadge onClick={onClose} /> : undefined}
+          extra={
+            item.href === "/orders" ? (
+              <LateOrdersBadge onClick={onClose} />
+            ) : item.href === "/follow-ups" ? (
+              <FollowUpsBadge onClick={onClose} />
+            ) : undefined
+          }
           onClose={onClose}
         />
       ))}

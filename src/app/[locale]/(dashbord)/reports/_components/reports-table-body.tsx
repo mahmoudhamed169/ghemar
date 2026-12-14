@@ -2,6 +2,7 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { canCancelDeferred, Invoice, isUnpaidDeferred } from "@/shared/lib/types/reports/invoice";
+import ClientName from "@/shared/components/client-name";
 import { formatRiyadhDate } from "@/shared/lib/utils/riyadh-time";
 import DeferredStatusBadge from "./deferred/deferred-status-badge";
 import DeferredRowActions from "./deferred/deferred-row-actions";
@@ -10,6 +11,7 @@ import { InvoiceModalTrigger } from "./invoice-modal";
 import {
   formatAmount,
   formatInvoiceDate,
+  getInvoiceClientName,
   getInvoiceOrderNumber,
   getInvoicePackageName,
   isOverdueDeferred,
@@ -65,7 +67,18 @@ export default async function ReportsTableBody({
             {getInvoiceOrderNumber(invoice) || "-"}
           </TableCell>
           <TableCell className="text-center font-medium whitespace-nowrap">
-            {invoice.user?.name || "-"}
+            <div className="flex flex-col items-center gap-0.5">
+              <ClientName client={invoice.user} fallback="-" className="max-w-52" />
+              {invoice.user?.phone && (
+                <a
+                  href={`tel:${invoice.user.phone}`}
+                  dir="ltr"
+                  className="text-xs font-normal text-gray-500 hover:text-[#0C6175] hover:underline"
+                >
+                  {invoice.user.phone}
+                </a>
+              )}
+            </div>
           </TableCell>
           <TableCell className="text-center whitespace-nowrap">
             {getInvoicePackageName(invoice, locale)}
@@ -108,7 +121,7 @@ export default async function ReportsTableBody({
                   invoiceId={invoice._id}
                   paymentLink={unpaid ? invoice.paymentLink : null}
                   canCancel={canCancelDeferred(invoice)}
-                  clientName={invoice.user?.name}
+                  clientName={getInvoiceClientName(invoice)}
                   clientPhone={invoice.user?.phone}
                   packageName={getInvoicePackageName(invoice, "ar")}
                   amount={invoice.amount}

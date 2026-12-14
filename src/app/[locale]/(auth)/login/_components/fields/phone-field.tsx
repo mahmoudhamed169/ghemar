@@ -14,7 +14,7 @@ export default function PhoneField({ register, errors }: Props) {
   // ترجم الـ key لو كانت key معروفة، وإلا اعرضها كما هي
   const errorMessage = errors.phone?.message
     ? errors.phone.message.startsWith("login-page.validation.")
-      ? t(errors.phone.message.replace("login-page.", "") as any)
+      ? t(errors.phone.message.replace("login-page.", ""))
       : errors.phone.message
     : undefined
 

@@ -1,11 +1,12 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { adminGet } from "@/shared/lib/utils/admin-api";
+import { adminGet, AdminApiError } from "@/shared/lib/utils/admin-api";
 import {
   DriverLocationsResponse,
   DriverRouteResponse,
   LateCountResponse,
+  OrderRouteResponse,
 } from "@/shared/lib/types/tracking/tracking";
 
 export const LATE_COUNT_KEY = ["late-orders-count"] as const;
@@ -41,6 +42,21 @@ export function useDriverRoute(params: {
     enabled: !!driverId && !!from && !!to,
     staleTime: 60_000,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** one order's trips — every 20 s while one of them is still going on */
+export function useOrderRoute(orderId: string) {
+  return useQuery({
+    queryKey: ["order-route", orderId],
+    queryFn: () => adminGet<OrderRouteResponse>(`orders/${orderId}/route`),
+    select: (res) => res.data,
+    refetchInterval: (query) =>
+      query.state.data?.data.legs.some((leg) => leg.inProgress) ? 20_000 : false,
+    refetchIntervalInBackground: false,
+    staleTime: 10_000,
+    // a wrong or forbidden order stays that way
+    retry: (count, error) => !(error instanceof AdminApiError && error.status < 500) && count < 2,
   });
 }
 

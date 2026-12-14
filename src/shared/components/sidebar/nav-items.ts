@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Users, Home, ClipboardList,
   CreditCard, Percent, BarChart2, AlertCircle,
-  Settings, Tag, Map, History, MapPinned, ChartPie, CalendarDays, type LucideIcon,
+  Settings, Tag, Map, History, MapPinned, ChartPie, CalendarDays, UserRoundCheck, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItemType {
@@ -16,6 +16,7 @@ export const navItems: NavItemType[] = [
   { labelKey: "overview",   href: "/overview",    icon: LayoutDashboard },
   { labelKey: "alerts",     href: "/alerts",      icon: AlertCircle },
   { labelKey: "sentNotifications", href: "/sent-notifications", icon: History },
+  { labelKey: "followUps",  href: "/follow-ups",  icon: UserRoundCheck },
   { labelKey: "orders",     href: "/orders",      icon: ClipboardList },
   { labelKey: "schedule",   href: "/schedule",    icon: CalendarDays },
   { labelKey: "customers",  href: "/customers",   icon: Users },
@@ -30,6 +31,7 @@ export const navItems: NavItemType[] = [
   {
     labelKey: "analytics", href: "/analytics", icon: ChartPie,
     children: [
+      { labelKey: "analyticsGrowth",        href: "/analytics/growth" },
       { labelKey: "analyticsClientsMap",    href: "/analytics/clients-map" },
       { labelKey: "analyticsSubscriptions", href: "/analytics/subscriptions" },
       { labelKey: "analyticsPunctuality",   href: "/analytics/punctuality" },

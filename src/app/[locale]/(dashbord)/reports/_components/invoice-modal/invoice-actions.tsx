@@ -217,8 +217,9 @@ export default function InvoiceActions({
     <div class="section-title">بيانات العميل</div>
     <div class="info-grid">
       <div class="info-card"><div class="lbl">اسم العميل</div><div class="val">${invoice.clientName}</div></div>
+      <div class="info-card"><div class="lbl">رقم الجوال</div><div class="val"><span dir="ltr">${invoice.clientPhone || "-"}</span></div></div>
       <div class="info-card"><div class="lbl">رقم الطلب</div><div class="val">${invoice.orderNumber}</div></div>
-      <div class="info-card"><div class="lbl">السائق المسؤول</div><div class="val">${invoice.driverName}</div></div>
+      <div class="info-card"><div class="lbl">طريقة الدفع</div><div class="val">${invoice.driverName}</div></div>
       <div class="info-card"><div class="lbl">تاريخ الخدمة</div><div class="val">${invoice.date}</div></div>
     </div>
 

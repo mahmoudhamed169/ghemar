@@ -172,8 +172,9 @@ export default function InvoicePrintLayout({
         >
           {[
             { label: "اسم العميل", value: invoice.clientName },
+            { label: "رقم الجوال", value: <span dir="ltr">{invoice.clientPhone || "-"}</span> },
             { label: "رقم الطلب", value: String(invoice.orderNumber) },
-            { label: "السائق المسؤول", value: invoice.driverName },
+            { label: "طريقة الدفع", value: invoice.driverName },
             { label: "تاريخ الخدمة", value: invoice.date },
           ].map(({ label, value }) => (
             <div

@@ -1,12 +1,12 @@
 "use client";
 
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import React from "react";
 
 interface NextIntlProviderProps {
   children: React.ReactNode;
   locale?: string;
-  messages?: Record<string, any>;
+  messages?: AbstractIntlMessages;
 }
 
 export default function NextIntlProvider({

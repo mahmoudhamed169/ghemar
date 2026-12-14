@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImagePlus } from "lucide-react";
 import {
@@ -38,7 +38,10 @@ export default function EditBannerModal({
   const fileRef = useRef<HTMLInputElement>(null);
   const { mutate: updateBanner, isPending } = useUpdateBanner();
 
-  useEffect(() => {
+  // the form starts again for another banner
+  const [source, setSource] = useState<Banner | null>(null);
+  if (source !== banner) {
+    setSource(banner);
     if (banner) {
       setForm({
         title: banner.title,
@@ -48,7 +51,7 @@ export default function EditBannerModal({
         image: null,
       });
     }
-  }, [banner]);
+  }
 
   const handleSubmit = () => {
     if (!banner || !form.title.trim()) return;

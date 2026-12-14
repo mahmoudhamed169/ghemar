@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Truck, DollarSign, Activity, ShoppingBag } from "lucide-react";
 import { OverviewCards } from "@/shared/lib/types/overview/overview";
 import { formatCurrency, formatNumber, formatSigned } from "../_lib/format";
+import CurrentSubscribersCard from "./current-subscribers-card";
 import StatCard from "@/shared/components/stats/stat-card";
 
 export default async function StatsGrid({ cards }: { cards: OverviewCards }) {
@@ -10,7 +11,7 @@ export default async function StatsGrid({ cards }: { cards: OverviewCards }) {
   const ratio = Math.min(Math.max(activeDrivers.ratio, 0), 100);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 gap-4">
       <StatCard
         title={t("stats.totalOrders")}
         value={formatNumber(totalOrders.value)}
@@ -73,6 +74,7 @@ export default async function StatsGrid({ cards }: { cards: OverviewCards }) {
           </div>
         }
       />
+      <CurrentSubscribersCard />
     </div>
   );
 }

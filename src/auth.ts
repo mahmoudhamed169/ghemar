@@ -1,4 +1,5 @@
-import NextAuth from "next-auth";
+import NextAuth, { type Session, type User } from "next-auth";
+import type { JWT } from "next-auth/jwt";
 import Credentials from "next-auth/providers/credentials";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -12,15 +13,11 @@ export const authOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.phone || !credentials?.code) {
-          console.log("❌ Missing credentials");
           return null;
         }
 
-        console.log("🔐 Authorizing:", credentials.phone, credentials.code);
-
         try {
           const url = `${API_URL}/api/auth/verify-otp`;
-          console.log("📡 Calling:", url);
 
           const res = await fetch(url, {
             method: "POST",
@@ -32,10 +29,8 @@ export const authOptions = {
           });
 
           const json = await res.json();
-          console.log("📦 Response:", res.status, JSON.stringify(json));
 
           if (!res.ok || !json.success) {
-            console.log("❌ Auth failed:", json?.message);
             return null;
           }
 
@@ -53,7 +48,7 @@ export const authOptions = {
             isProfileComplete,
           };
         } catch (err) {
-          console.log("💥 Error:", err);
+          console.error("Login request failed:", err);
           return null;
         }
       },
@@ -68,7 +63,7 @@ export const authOptions = {
   },
 
   callbacks: {
-    async jwt({ token, user }: any) {
+    async jwt({ token, user }: { token: JWT; user?: User }) {
       if (user) {
         token.id = user.id;
         token.name = user.name;
@@ -82,7 +77,7 @@ export const authOptions = {
       return token;
     },
 
-    async session({ session, token }: any) {
+    async session({ session, token }: { session: Session; token: JWT }) {
       session.user = {
         id: token.id,
         name: token.name,

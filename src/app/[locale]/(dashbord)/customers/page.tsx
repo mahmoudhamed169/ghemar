@@ -38,7 +38,7 @@ export default async function CustomersPage({ searchParams }: Props) {
   return (
     <main className="space-y-6">
       <CustomerHeaderPage />
-      <Suspense key={JSON.stringify(filter)} fallback={<StatsRowSkeleton count={1} />}>
+      <Suspense key={JSON.stringify(filter)} fallback={<StatsRowSkeleton />}>
         <CustomersStats filter={filter} />
       </Suspense>
       <CustomersTable page={currentPage} filter={filter} />

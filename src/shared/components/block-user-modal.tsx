@@ -35,7 +35,7 @@ export default function BlockUserModal({
           {/* Description */}
           <p className="text-center text-gray-500 text-sm leading-relaxed">
             هل أنت متأكد من حظر المستخدم{" "}
-            <span className="font-bold text-[#000709]">"{userName}"</span>؟ لا
+            <span className="font-bold text-[#000709]">&quot;{userName}&quot;</span>؟ لا
             يمكن التراجع عن هذا الإجراء.
           </p>
         </div>
