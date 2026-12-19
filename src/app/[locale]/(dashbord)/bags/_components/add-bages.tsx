@@ -137,7 +137,7 @@ export default function AddBages() {
         type={printType}
         message={`تم إنشاء ${generatedBarcodes.length} ${
           printType === "package" ? "كود تفعيل" : "باركود"
-        } بنجاح وتم حفظها في "الدفعات المحفوظة" — تقدر تطبعها الآن أو في أي وقت لاحقاً.`}
+        } بنجاح وتم حفظها في "الدفعات المحفوظة" — يمكنك طباعتها الآن أو في أي وقت لاحقاً.`}
       />
 
       <Button

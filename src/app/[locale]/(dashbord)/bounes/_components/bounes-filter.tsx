@@ -49,7 +49,7 @@ function BounesFilterInner() {
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
         <p className="text-[#000709] font-medium text-base whitespace-nowrap">
-          فلتر حسب النقط
+          فلتر حسب النقاط
         </p>
         <Input
           type="number"
