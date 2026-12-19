@@ -34,7 +34,7 @@ export default async function BatchesTable() {
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-5 space-y-4">
       <p className="text-sm text-gray-500">
-        كل مرة تنشئ فيها باركودات أو أكواد تفعيل تُحفظ هنا كدفعة، وتقدر تطبعها تاني في أي وقت أو تحذف غير المستخدم منها.
+        كل مرة تنشئ فيها باركودات أو أكواد تفعيل تُحفظ هنا كدفعة، ويمكنك طباعتها مجددًا في أي وقت أو حذف غير المستخدم منها.
       </p>
 
       <div className="overflow-x-auto">
