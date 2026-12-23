@@ -40,7 +40,21 @@ import {
   LateBadge,
   OrderDeliveryRow,
   SetDeliveryTimeButton,
+  TimeLeftBadge,
 } from "./order-delivery-state";
+import { OrderStatus } from "@/shared/lib/types/orders/order";
+
+/** the statuses before the driver has the client's bags: a pickup time still ahead */
+const PICKUP_PENDING: OrderStatus[] = [
+  "pending",
+  "confirmed",
+  "awaiting_payment",
+  "driver_assigned",
+  "driver_preparing_bags",
+  "driver_on_way_to_customer",
+  "driver_on_way_to_pickup",
+  "driver_arrived_at_pickup",
+];
 
 interface Props {
   orders: Order[];
@@ -185,6 +199,9 @@ export default async function OrdersTableBody({ orders: pageOrders, offset, grou
                 <span className="text-[11px] text-gray-400 whitespace-nowrap">
                   {tp(order.pickup.slotChosenBy === "admin" ? "chosen_by_admin" : "chosen_by_client")}
                 </span>
+                {PICKUP_PENDING.includes(order.status) && (
+                  <TimeLeftBadge start={order.pickup.slotStart} kind="pickup" />
+                )}
                 <DriverVisibilityBadge
                   hiddenFromDriver={order.hiddenFromDriver}
                   slotStart={order.pickup.slotStart}
@@ -195,6 +212,9 @@ export default async function OrdersTableBody({ orders: pageOrders, offset, grou
               <div className="flex flex-col items-center leading-tight gap-0.5">
                 <span className="text-lg font-semibold text-gray-600">{formatDate(order.estimatedPickupTime, locale)}</span>
                 <span className="text-gray-400 text-base font-medium">{formatTime(order.estimatedPickupTime, locale)}</span>
+                {PICKUP_PENDING.includes(order.status) && (
+                  <TimeLeftBadge start={order.estimatedPickupTime} kind="pickup" />
+                )}
               </div>
             ) : (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-600 border border-amber-200 whitespace-nowrap">

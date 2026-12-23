@@ -8,8 +8,13 @@ import DetailsRow from "@/shared/components/details-row";
 import { cn } from "@/lib/utils";
 import { Order } from "@/shared/lib/types/orders/order";
 import { useDeliveryClock } from "@/shared/lib/hooks/orders/use-delivery-clock";
-import { minutesUntil, resolveDeliveryState } from "@/shared/lib/utils/delivery-state";
+import {
+  resolveDeliveryState,
+  riyadhDayOffset,
+  timeLeftParts,
+} from "@/shared/lib/utils/delivery-state";
 import { formatRiyadhDate, formatRiyadhTimeRange } from "@/shared/lib/utils/riyadh-time";
+import { formatNumber } from "@/shared/lib/utils/format-duration";
 import SetDeliveryTimeDialog from "./set-delivery-time-dialog";
 
 type DeliveryOrder = Pick<
@@ -26,9 +31,7 @@ function useLiveDeliveryState(order: DeliveryOrder) {
     now === null
       ? (order.deliveryState ?? null)
       : resolveDeliveryState(order.deliveryState, slotStart, now);
-  const minutesLeft =
-    state === "due_soon" && slotStart && now !== null ? minutesUntil(slotStart, now) : null;
-  return { state, minutesLeft };
+  return { state, slotStart };
 }
 
 // a light tint plus a thin line on the leading edge; hover stays visible on top
@@ -92,14 +95,11 @@ export function LateBadge({ order }: { order: Pick<Order, "isLate" | "lateSince"
 /** text badge for the delivery state — the tint never carries the meaning alone */
 export function DeliveryStateBadge({ order }: { order: DeliveryOrder }) {
   const t = useTranslations("orders.delivery_time");
-  const { state, minutesLeft } = useLiveDeliveryState(order);
+  const { state, slotStart } = useLiveDeliveryState(order);
 
-  if (state === "due_soon") {
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 whitespace-nowrap tabular-nums">
-        {minutesLeft === null ? t("due_soon") : t("minutes_left", { count: minutesLeft })}
-      </span>
-    );
+  // the time left, with "today" / "tomorrow", while the slot is still ahead
+  if ((state === "scheduled" || state === "due_soon") && slotStart) {
+    return <TimeLeftBadge start={slotStart} kind="delivery" />;
   }
   if (state === "due") {
     return (
@@ -186,5 +186,55 @@ export function SetDeliveryTimeButton({
         onOpenChange={setOpen}
       />
     </>
+  );
+}
+
+const TIME_LEFT_TONE = {
+  today: "bg-emerald-100 text-emerald-800",
+  soon: "bg-amber-100 text-amber-800",
+  tomorrow: "bg-sky-100 text-sky-800",
+  later: "bg-gray-100 text-gray-700",
+};
+
+/**
+ * "today · 3 h 20 min left until delivery" (or pickup), on the shared 30 s clock.
+ * Says the day in words, so the date can't be misread. Nothing before the clock
+ * starts (server render) — and "pickup time reached" once a pickup's time has come.
+ */
+export function TimeLeftBadge({ start, kind }: { start: string; kind: "pickup" | "delivery" }) {
+  const t = useTranslations("orders.time_left");
+  const locale = useLocale();
+  const now = useDeliveryClock();
+  if (now === null) return null;
+
+  const parts = timeLeftParts(start, now);
+  if (!parts) {
+    return kind === "pickup" ? (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">
+        <AlarmClock className="w-3.5 h-3.5 shrink-0" />
+        {t("pickup_due")}
+      </span>
+    ) : null;
+  }
+
+  const offset = riyadhDayOffset(start, now);
+  const day = offset === 0 ? "today" : offset === 1 ? "tomorrow" : null;
+  const units = [
+    parts.days > 0 && t("days", { count: parts.days, number: formatNumber(parts.days, locale) }),
+    parts.hours > 0 && t("hours", { count: parts.hours, number: formatNumber(parts.hours, locale) }),
+    parts.minutes > 0 && t("minutes", { count: parts.minutes, number: formatNumber(parts.minutes, locale) }),
+  ].filter((unit): unit is string => !!unit);
+  const time = units.length === 2 ? t("and", { a: units[0], b: units[1] }) : units[0];
+  const soon = parts.days === 0 && parts.hours === 0;
+  const tone = soon ? "soon" : (day ?? "later");
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap tabular-nums ${TIME_LEFT_TONE[tone]}`}
+    >
+      <AlarmClock className="w-3.5 h-3.5 shrink-0" />
+      {day && <span className="font-bold">{t(day)} ·</span>}
+      {t(kind, { time })}
+    </span>
   );
 }
