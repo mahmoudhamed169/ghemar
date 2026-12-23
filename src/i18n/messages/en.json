@@ -1982,7 +1982,8 @@
     "socks": "Socks",
     "towel": "Towel",
     "school_dress": "School Dress",
-    "kids_clothing": "Kids Clothing"
+    "kids_clothing": "Kids Clothing",
+    "bag": "Bag"
   },
   "piece_types_legacy": {
     "thobe": "Thobe",
@@ -1997,8 +1998,7 @@
     "suit_pants": "Suit Pants",
     "sportswear": "Sportswear",
     "swimwear": "Swimwear",
-    "kids_clothing": "Kids Clothing",
-    "bag": "Bag"
+    "kids_clothing": "Kids Clothing"
   },
   "stats": {
     "error": "Couldn't load statistics",
