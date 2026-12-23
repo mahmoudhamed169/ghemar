@@ -21,8 +21,15 @@ const ALLOWED: Record<"GET" | "PUT", RegExp[]> = {
     /^analytics\/(client-locations|subscriptions-by-area|driver-punctuality)$/,
     /^analytics\/(subscribers-summary|clients|new-clients|growth|growth\/daily|renewals|districts)$/,
     /^follow-ups(\/(count|stats))?$/,
+    /^quick-bookings(\/report)?$/,
+    /^settings\/quick-booking$/,
   ],
-  PUT: [/^settings\/driver-app$/, /^follow-ups\/[a-f\d]{24}$/i],
+  PUT: [
+    /^settings\/driver-app$/,
+    /^follow-ups\/[a-f\d]{24}$/i,
+    /^quick-bookings\/[a-f\d]{24}$/i,
+    /^settings\/quick-booking$/,
+  ],
 };
 
 type Context = { params: Promise<{ path: string[] }> };
