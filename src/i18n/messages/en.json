@@ -330,7 +330,8 @@
     "settingsContact": "Contact Info",
     "analyticsGrowth": "Growth & subscribers",
     "followUps": "Renewal follow-ups",
-    "followUpsBadge": "New follow-ups: {count}"
+    "followUpsBadge": "New follow-ups: {count}",
+    "quickBookings": "Quick booking"
   },
   "pagination": {
     "prev": "Previous",
@@ -2212,6 +2213,112 @@
       "expiring_soon": "some of your Ghimar bags expire soon. Shall we pick up your laundry before they do?",
       "last_bag": "you have one Ghimar bag left. Would you like to renew your package now?",
       "idle": "we miss you! You still have Ghimar bags ready to use. Shall we pick up your laundry?"
+    }
+  },
+  "QuickBookings": {
+    "title": "Quick booking",
+    "subtitle": "Requests from the quick-booking ad page (name and phone only). The team follows them up by hand; they are not clients or orders.",
+    "saved": "Saved",
+    "range": {
+      "label": "Period",
+      "today": "Today",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "from": "From",
+      "to": "To",
+      "errors": {
+        "incomplete": "Pick a start and an end date",
+        "order": "The end date is before the start date",
+        "tooLong": "The period can be one year at most"
+      }
+    },
+    "report": {
+      "visits": "Visits",
+      "leads": "Requests",
+      "whatsappOpened": "Opened WhatsApp",
+      "contacted": "Contacted",
+      "booked": "Booked",
+      "paid": "Paid",
+      "cancelled": "Cancelled",
+      "conversionRate": "Conversion rate",
+      "source": "Source",
+      "sourcesTitle": "By source",
+      "dailyTitle": "Daily visits and requests",
+      "noActivity": "No activity in this period",
+      "cumulative": "Figures are cumulative: “Contacted” includes booked and paid, and “Booked” includes paid.",
+      "hints": {
+        "visits": "Visits to the booking page",
+        "leads": "Sent a name and phone",
+        "whatsappOpened": "Moved on to Ghemar's WhatsApp",
+        "contacted": "Includes booked and paid",
+        "booked": "Includes paid",
+        "paid": "Completed payment",
+        "conversionRate": "Requests ÷ visits"
+      }
+    },
+    "sources": {
+      "tiktok": "TikTok",
+      "meta": "Meta (Facebook/Instagram)",
+      "snapchat": "Snapchat",
+      "google": "Google",
+      "direct": "Direct / organic"
+    },
+    "statuses": {
+      "new": "New",
+      "contacted": "Contacted",
+      "booked": "Booked",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "table": {
+      "title": "Requests",
+      "status": "Status",
+      "allStatuses": "All",
+      "allSources": "All sources",
+      "search": "Search by name, phone or reference GH-…",
+      "openWhatsapp": "Open the chat in WhatsApp",
+      "whatsappOpened": "Opened WhatsApp",
+      "whatsappNotOpened": "Not opened",
+      "empty": "No requests in this period",
+      "emptyFiltered": "No requests match the search or filters",
+      "columns": {
+        "reference": "Reference & time",
+        "name": "Name",
+        "phone": "Phone",
+        "source": "Source · campaign",
+        "whatsapp": "WhatsApp",
+        "status": "Status",
+        "note": "Note",
+        "handledBy": "Last changed by"
+      }
+    },
+    "note": {
+      "add": "Add a note",
+      "edit": "Edit the note",
+      "placeholder": "Write a note…",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "settings": {
+      "title": "Quick booking",
+      "subtitle": "The booking page used in ads",
+      "enabled": "Booking page on",
+      "enabledHint": "When off, the page refuses new requests and asks the customer to contact us on WhatsApp.",
+      "tiktokEnabled": "TikTok pixel",
+      "tiktokEnabledHint": "Turn the page's TikTok pixel tracking on or off.",
+      "whatsappNumber": "WhatsApp number",
+      "whatsappNumberHint": "The number customers are sent to, with the country code. Example: 966562430673",
+      "tiktokPixelId": "TikTok pixel ID",
+      "tiktokPixelIdHint": "Leave empty when there is no pixel.",
+      "save": "Save changes",
+      "saved": "Quick booking settings saved",
+      "pageLink": "Page link",
+      "openPage": "Open the page",
+      "campaignExample": "Campaign link example",
+      "campaignHint": "Set utm_source to tiktok, meta, snapchat or google, and utm_campaign to the campaign's name.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyError": "Couldn't copy"
     }
   }
 }
