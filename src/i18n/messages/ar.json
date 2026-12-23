@@ -1030,7 +1030,8 @@
     "socks": "جوارب",
     "towel": "منشفة",
     "school_dress": "مريول مدرسة",
-    "kids_clothing": "ملابس أطفال"
+    "kids_clothing": "ملابس أطفال",
+    "bag": "شنطة"
   },
   "piece_types_legacy": {
     "thobe": "ثوب",
@@ -1045,8 +1046,7 @@
     "suit_pants": "بنطلون بدلة",
     "sportswear": "ملابس رياضية",
     "swimwear": "ملابس سباحة",
-    "kids_clothing": "ملابس أطفال",
-    "bag": "شنطة"
+    "kids_clothing": "ملابس أطفال"
   },
   "PromoCodes": {
     "header": {
