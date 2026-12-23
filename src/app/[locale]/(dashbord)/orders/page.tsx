@@ -50,16 +50,19 @@ export default async function OrdersPage({ searchParams }: Props) {
     late: currentLate,
   };
 
+  // the same filters reload both, but sibling keys must differ
+  const filtersKey = JSON.stringify(statsFilters);
+
   return (
     <>
       <Suspense
-        key={JSON.stringify(statsFilters)}
+        key={`stats-${filtersKey}`}
         fallback={<StatsRowSkeleton />}
       >
         <OrdersStats {...statsFilters} />
       </Suspense>
       <OrdersFilters />
-      <Suspense key={JSON.stringify(statsFilters)} fallback={<OrdersStageFilter />}>
+      <Suspense key={`stages-${filtersKey}`} fallback={<OrdersStageFilter />}>
         <OrdersStageCounts {...statsFilters} />
       </Suspense>
       <OrdersTable
