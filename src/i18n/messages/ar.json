@@ -742,6 +742,17 @@
       "completed": "الطلبات المكتملة",
       "problem": "طلبات فيها مشكلة"
     },
+    "time_left": {
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "delivery": "باقي {time} على التسليم",
+      "pickup": "باقي {time} على الاستلام",
+      "pickup_due": "حان وقت الاستلام",
+      "days": "{count, plural, one {يوم} two {يومان} few {{number} أيام} other {{number} يوم}}",
+      "hours": "{count, plural, one {ساعة} two {ساعتان} few {{number} ساعات} other {{number} ساعة}}",
+      "minutes": "{count, plural, one {دقيقة} two {دقيقتان} few {{number} دقائق} other {{number} دقيقة}}",
+      "and": "{a} و{b}"
+    },
     "delivery_time": {
       "set": "تحديد وقت التسليم",
       "edit": "تعديل وقت التسليم",

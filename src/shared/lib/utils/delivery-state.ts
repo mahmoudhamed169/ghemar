@@ -31,3 +31,27 @@ export function minutesUntil(slotStart: string, now: number) {
   const msLeft = new Date(slotStart).getTime() - now;
   return Math.max(1, Math.ceil(msLeft / MINUTE_MS));
 }
+
+const RIYADH_OFFSET_MS = 3 * 60 * MINUTE_MS;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+/** whole Riyadh calendar days from now to the instant: 0 = today, 1 = tomorrow, -1 = yesterday */
+export function riyadhDayOffset(value: string, now: number) {
+  const day = (ms: number) => Math.floor((ms + RIYADH_OFFSET_MS) / DAY_MS);
+  const ms = new Date(value).getTime();
+  return isNaN(ms) ? null : day(ms) - day(now);
+}
+
+/**
+ * The time left to an instant, ready to show: minutes under an hour, hours and
+ * minutes under a day, days and hours beyond. null once it is reached (or invalid).
+ */
+export function timeLeftParts(value: string, now: number) {
+  const ms = new Date(value).getTime() - now;
+  if (isNaN(ms) || ms <= 0) return null;
+  const total = Math.ceil(ms / MINUTE_MS);
+  if (total < 60) return { days: 0, hours: 0, minutes: total };
+  if (total < 24 * 60) return { days: 0, hours: Math.floor(total / 60), minutes: total % 60 };
+  const hours = Math.floor(total / 60);
+  return { days: Math.floor(hours / 24), hours: hours % 24, minutes: 0 };
+}

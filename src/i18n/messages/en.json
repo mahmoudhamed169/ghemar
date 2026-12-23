@@ -742,6 +742,17 @@
       "completed": "Completed orders",
       "problem": "Orders with issues"
     },
+    "time_left": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "delivery": "{time} until delivery",
+      "pickup": "{time} until pickup",
+      "pickup_due": "Pickup time reached",
+      "days": "{count, plural, one {{number} day} other {{number} days}}",
+      "hours": "{count, plural, one {{number} hour} other {{number} hours}}",
+      "minutes": "{count, plural, one {{number} min} other {{number} min}}",
+      "and": "{a} {b}"
+    },
     "delivery_time": {
       "set": "Set delivery time",
       "edit": "Edit delivery time",
