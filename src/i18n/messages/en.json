@@ -28,6 +28,11 @@
     "missingEn": "English name missing",
     "missingAr": "Arabic name missing"
   },
+  "orderLocation": {
+    "outsideZones": "Outside delivery zones",
+    "written": "Written: {district}",
+    "openMap": "Open in Google Maps"
+  },
   "Analytics": {
     "common": {
       "city": "City",
@@ -646,7 +651,7 @@
       "phone": "Phone",
       "date": "Date",
       "time": "Time",
-      "district": "District",
+      "written_district": "Written district",
       "address": "Address",
       "notes": "Notes",
       "bag_count": "Bag Count",

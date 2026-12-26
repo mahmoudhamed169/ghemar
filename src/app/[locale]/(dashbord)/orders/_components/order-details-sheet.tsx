@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Order, SortedItem } from "@/shared/lib/types/orders/order";
+import { Order, OrderLocation, SortedItem } from "@/shared/lib/types/orders/order";
 import {
   MapPin,
   Phone,
@@ -20,10 +20,13 @@ import {
   Check,
   CalendarClock,
   Route,
+  ExternalLink,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useOrder } from "@/shared/lib/hooks/orders/use-order";
 import { usePieceTypeLabel } from "@/shared/lib/hooks/orders/use-piece-type-label";
+import { districtName, otherWrittenDistrict } from "@/shared/lib/utils/order-location";
 import { formatRiyadhDate, formatRiyadhSlot, formatRiyadhTime } from "@/shared/lib/utils/riyadh-time";
 import { DeliveryStateBadge, SetDeliveryTimeButton } from "./order-delivery-state";
 import OrderSortEdit from "./order-sort-edit";
@@ -118,7 +121,7 @@ function buildReceiptHTML(
   ${hr}
   ${row(r("client"), formatClientName(order.client) || order.client.name)}
   ${row(r("phone"), order.client.phone, true)}
-  ${row(r("district"), order.pickup.address?.area)}
+  ${row(r("district"), districtName(order.pickupLocation?.area, "ar") ?? order.pickup.address?.area)}
   ${row(r("city"), order.pickup.address?.city)}
   ${row(r("address"), pickupAddress ?? undefined)}
   ${row(r("notes"), order.pickup.address?.notes)}
@@ -183,6 +186,34 @@ function MapEmbed({ lat, lng }: { lat: number; lng: number }) {
         loading="lazy"
         title="موقع الطلب"
       />
+    </div>
+  );
+}
+
+/** the district of a point, and a button that opens the point in Google Maps */
+function LocationLine({ location }: { location: OrderLocation }) {
+  const t = useTranslations("orderLocation");
+  const locale = useLocale();
+  const name = districtName(location.area, locale);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span
+        className={`inline-flex min-w-0 items-center gap-1.5 text-lg font-bold ${name ? "text-[#000709]" : "text-amber-700"}`}
+      >
+        <MapPin className="w-5 h-5 shrink-0 text-[#0C6175]" />
+        <span className="break-words">{name ?? t("outsideZones")}</span>
+      </span>
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        className="h-8 border-gray-200 hover:bg-gray-50 text-[#0C6175]"
+      >
+        <a href={location.mapUrl} target="_blank" rel="noopener noreferrer">
+          <ExternalLink className="w-4 h-4" />
+          {t("openMap")}
+        </a>
+      </Button>
     </div>
   );
 }
@@ -287,7 +318,16 @@ export default function OrderDetailsSheet({
     saved && saved.source === order.sortedItems ? saved.items : (order.sortedItems ?? []);
 
   const statusLabel = ts(order.status as Parameters<typeof ts>[0]);
-  const pickupCoords = order.pickup.address?.coordinates;
+  // the point itself; pickupLocation is the same one, with its district
+  const pickupPoint = order.pickupLocation ?? order.pickup.address?.coordinates;
+  const writtenPickupDistrict = otherWrittenDistrict(order.pickup.address?.area, order.pickupLocation);
+  // the list doesn't carry the delivery point, so it's fetched when the sheet opens
+  const { data: details, isLoading: detailsLoading } = useOrder(order._id, { enabled: open });
+  const deliveryLocation = details?.data?.order?.deliveryLocation;
+  // held back until the point is known, so it doesn't show and then vanish
+  const writtenDeliveryDistrict = detailsLoading
+    ? null
+    : otherWrittenDistrict(order.delivery.address?.area, deliveryLocation);
   const pickupAddress = buildAddress(order.pickup.address);
   const deliveryAddress = buildAddress(order.delivery.address);
   // a booked 2-hour pickup window replaces the plain date + time
@@ -391,10 +431,11 @@ export default function OrderDetailsSheet({
             <ActivityTimeline order={order} ts={ts} />
           ) : null}
           {activeTab === "details" && (<>
-          {pickupCoords && (
+          {pickupPoint && (
             <>
               <SectionTitle>{t("pickup_location")}</SectionTitle>
-              <MapEmbed lat={pickupCoords.lat} lng={pickupCoords.lng} />
+              {order.pickupLocation && <LocationLine location={order.pickupLocation} />}
+              <MapEmbed lat={pickupPoint.lat} lng={pickupPoint.lng} />
             </>
           )}
 
@@ -483,14 +524,14 @@ export default function OrderDetailsSheet({
                 />
               </div>
             )}
-            {order.pickup.address?.area && (
+            {writtenPickupDistrict && (
               <DetailCard
                 icon={MapPin}
-                label={t("district")}
-                value={order.pickup.address.area}
+                label={t("written_district")}
+                value={writtenPickupDistrict}
               />
             )}
-            <div className={order.pickup.address?.area ? "" : "col-span-2"}>
+            <div className={writtenPickupDistrict ? "" : "col-span-2"}>
               <DetailCard
                 icon={MapPin}
                 label={t("address")}
@@ -509,6 +550,7 @@ export default function OrderDetailsSheet({
           </div>
 
           <SectionTitle>{t("delivery")}</SectionTitle>
+          {deliveryLocation && <LocationLine location={deliveryLocation} />}
           <div className="grid grid-cols-2 gap-3">
             <DetailCard
               icon={Calendar}
@@ -570,14 +612,14 @@ export default function OrderDetailsSheet({
               </div>
             )}
 
-            {order.delivery.address?.area && (
+            {writtenDeliveryDistrict && (
               <DetailCard
                 icon={MapPin}
-                label={t("district")}
-                value={order.delivery.address.area}
+                label={t("written_district")}
+                value={writtenDeliveryDistrict}
               />
             )}
-            <div className={order.delivery.address?.area ? "" : "col-span-2"}>
+            <div className={writtenDeliveryDistrict ? "" : "col-span-2"}>
               <DetailCard
                 icon={MapPin}
                 label={t("address")}

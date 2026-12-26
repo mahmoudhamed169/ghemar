@@ -5,9 +5,11 @@ import { Ban, CheckCircle2, ExternalLink, MapPin, Package, UserRound, Zap } from
 import { Link } from "@/i18n/navigation";
 import ClientName from "@/shared/components/client-name";
 import { ScheduleOrder } from "@/shared/lib/types/orders/schedule";
+import { deliversElsewhere } from "@/shared/lib/utils/order-location";
 import { isTaskLate, ScheduleKind, taskState } from "@/shared/lib/utils/order-schedule";
 import OrderStatusBadge from "../../orders/_components/order-status-badge";
 import OrderClientNote from "../../orders/_components/order-client-note";
+import OrderDistrict from "../../orders/_components/order-district";
 import { LateBadge } from "../../orders/_components/order-delivery-state";
 
 const EDGE = {
@@ -26,6 +28,11 @@ export default function ScheduleCard({ order, kind }: { order: ScheduleOrder; ki
     kind === "pickup"
       ? order.pickup?.address?.area
       : order.delivery?.address?.area || order.pickup?.address?.area;
+  // the schedule only has the pickup's point: a delivery to another address keeps its written district
+  const location =
+    kind === "delivery" && deliversElsewhere(order.pickup?.address, order.delivery?.address)
+      ? null
+      : order.pickupLocation;
 
   return (
     <div
@@ -63,11 +70,21 @@ export default function ScheduleCard({ order, kind }: { order: ScheduleOrder; ki
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
-        {area && (
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5 text-gray-400" />
-            {area}
-          </span>
+        {location ? (
+          <OrderDistrict
+            location={location}
+            written={order.pickup?.address?.area}
+            align="start"
+            className="max-w-full"
+            primaryClassName="text-sm"
+          />
+        ) : (
+          area && (
+            <span className="inline-flex items-center gap-1 text-gray-500">
+              <MapPin className="w-3.5 h-3.5 text-gray-400" />
+              {area}
+            </span>
+          )
         )}
         {order.driver?.name ? (
           <span className="inline-flex items-center gap-1">
