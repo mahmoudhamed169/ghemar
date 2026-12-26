@@ -121,7 +121,7 @@ function buildReceiptHTML(
   ${hr}
   ${row(r("client"), formatClientName(order.client) || order.client.name)}
   ${row(r("phone"), order.client.phone, true)}
-  ${row(r("district"), districtName(order.pickupLocation?.area, "ar") ?? order.pickup.address?.area)}
+  ${row(r("district"), districtName(order.pickupLocation, "ar") ?? order.pickup.address?.area)}
   ${row(r("city"), order.pickup.address?.city)}
   ${row(r("address"), pickupAddress ?? undefined)}
   ${row(r("notes"), order.pickup.address?.notes)}
@@ -194,14 +194,15 @@ function MapEmbed({ lat, lng }: { lat: number; lng: number }) {
 function LocationLine({ location }: { location: OrderLocation }) {
   const t = useTranslations("orderLocation");
   const locale = useLocale();
-  const name = districtName(location.area, locale);
+  const name = districtName(location, locale);
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <span
-        className={`inline-flex min-w-0 items-center gap-1.5 text-lg font-bold ${name ? "text-[#000709]" : "text-amber-700"}`}
+        className={`inline-flex min-w-0 items-center gap-1.5 text-lg font-bold ${location.area ? "text-[#000709]" : "text-amber-700"}`}
       >
         <MapPin className="w-5 h-5 shrink-0 text-[#0C6175]" />
-        <span className="break-words">{name ?? t("outsideZones")}</span>
+        <span className="break-words">{name ?? t(location.area ? "unknownDistrict" : "outsideZones")}</span>
+        {name && !location.area && <span className="text-xs font-medium">({t("outsideZones")})</span>}
       </span>
       <Button
         asChild

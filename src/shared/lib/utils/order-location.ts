@@ -2,34 +2,44 @@
 // the order (pickupLocation / deliveryLocation), against the one written in the address,
 // which is often the district picked at sign-up.
 // Only type imports, so it runs under `node --test`.
-import type { Address, LocationArea, OrderLocation } from "@/shared/lib/types/orders/order";
+import type { Address, OrderLocation } from "@/shared/lib/types/orders/order";
 
-/** the area's name in the page's language, or in the other one when it's missing */
-export function districtName(area: LocationArea | null | undefined, locale: string) {
-  if (!area) return null;
-  const names = locale === "ar" ? [area.nameAr, area.name] : [area.name, area.nameAr];
-  return names.find(Boolean) || area.code || null;
+type Place = Pick<OrderLocation, "district" | "area">;
+
+/**
+ * The district of a point in the page's language, or in the other one when it's missing. A delivery
+ * zone is never shown as a district, except on a server that doesn't send districts yet.
+ */
+export function districtName(location: Place | null | undefined, locale: string) {
+  const place = location?.district === undefined ? location?.area : location.district;
+  if (!place) return null;
+  const names = locale === "ar" ? [place.nameAr, place.name] : [place.name, place.nameAr];
+  return names.find(Boolean) || null;
 }
 
-/** letter case and spaces don't make two districts different */
+/** letter case, spaces and a leading "حي" don't make two districts different */
 function normalize(value: string | null | undefined) {
-  return (value ?? "").replace(/\s+/g, "").toLowerCase();
+  return (value ?? "")
+    .trim()
+    .replace(/^(?:حي|حى)\s+/, "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
 }
 
 /**
  * The district written in the address, only when it isn't the point's district.
- * With no point, or a point outside every zone, there is nothing to match: the written one is returned.
+ * With no point, or a point in no known place, there is nothing to match: the written one is returned.
  */
 export function otherWrittenDistrict(
   written: string | null | undefined,
-  location: Pick<OrderLocation, "area"> | null | undefined,
+  location: Place | null | undefined,
 ) {
   const text = written?.trim();
   if (!text) return null;
-  const area = location?.area;
-  const same =
-    !!area && [area.nameAr, area.name, area.code].some((name) => normalize(name) === normalize(text));
-  return same ? null : text;
+  const names = location?.district
+    ? [location.district.nameAr, location.district.name]
+    : [location?.area?.nameAr, location?.area?.name, location?.area?.code];
+  return names.some((name) => name && normalize(name) === normalize(text)) ? null : text;
 }
 
 /** the delivery goes to another address than the pickup's, so the pickup point says nothing about it */

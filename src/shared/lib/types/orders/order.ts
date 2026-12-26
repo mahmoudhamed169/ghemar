@@ -55,12 +55,14 @@ export interface LocationArea {
   nameAr: string;
 }
 
-/** the point the client sent with the order, and the district the server finds it in */
+/** the point the client sent with the order, and where the server finds it */
 export interface OrderLocation {
   lat: number;
   lng: number;
   mapUrl: string;
-  /** null when the point is outside every delivery zone */
+  /** the real neighbourhood the point is in; null when it's in none. Missing on a server that doesn't send it yet */
+  district?: { name: string; nameAr: string } | null;
+  /** our delivery zone, as wide as "North Riyadh" — not a district. null when the point is outside every zone */
   area: LocationArea | null;
 }
 
@@ -169,7 +171,7 @@ export interface Order {
   delivery: Delivery;
   /** where the client really is (pickup.address.area is only what's written). null on old orders without a point */
   pickupLocation?: OrderLocation | null;
-  /** the same for the delivery address. Only on GET /api/admin/orders/:id */
+  /** the same for the delivery address. Only on GET /api/admin/orders/:id and the schedule */
   deliveryLocation?: OrderLocation | null;
   bagCount: number;
   firstPickupCompleted: boolean;

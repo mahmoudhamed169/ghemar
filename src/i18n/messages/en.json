@@ -30,6 +30,7 @@
   },
   "orderLocation": {
     "outsideZones": "Outside delivery zones",
+    "unknownDistrict": "Unknown district",
     "openMap": "Open in Google Maps"
   },
   "Analytics": {
