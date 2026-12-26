@@ -30,7 +30,6 @@
   },
   "orderLocation": {
     "outsideZones": "Outside delivery zones",
-    "written": "Written: {district}",
     "openMap": "Open in Google Maps"
   },
   "Analytics": {

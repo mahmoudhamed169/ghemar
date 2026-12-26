@@ -30,7 +30,6 @@
   },
   "orderLocation": {
     "outsideZones": "خارج مناطق التوصيل",
-    "written": "مكتوب: {district}",
     "openMap": "افتح في خرائط جوجل"
   },
   "Analytics": {

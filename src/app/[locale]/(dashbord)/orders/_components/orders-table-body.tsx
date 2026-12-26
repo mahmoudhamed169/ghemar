@@ -253,12 +253,7 @@ export default async function OrdersTableBody({ orders: pageOrders, offset, grou
                 )}
               </span>
               {order.pickupLocation ? (
-                <OrderDistrict
-                  location={order.pickupLocation}
-                  written={order.pickup?.address?.area}
-                  className="max-w-48"
-                  primaryClassName="text-base"
-                />
+                <OrderDistrict location={order.pickupLocation} className="max-w-48 text-base" />
               ) : (
                 <span
                   className="max-w-40 truncate text-xs text-gray-400"
