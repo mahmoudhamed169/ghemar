@@ -70,21 +70,11 @@ export default function ScheduleCard({ order, kind }: { order: ScheduleOrder; ki
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
-        {location ? (
-          <OrderDistrict
-            location={location}
-            written={order.pickup?.address?.area}
-            align="start"
-            className="max-w-full"
-            primaryClassName="text-sm"
-          />
-        ) : (
-          area && (
-            <span className="inline-flex items-center gap-1 text-gray-500">
-              <MapPin className="w-3.5 h-3.5 text-gray-400" />
-              {area}
-            </span>
-          )
+        {(location || area) && (
+          <span className="inline-flex max-w-full items-center gap-1 text-gray-500">
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+            {location ? <OrderDistrict location={location} className="text-sm" /> : area}
+          </span>
         )}
         {order.driver?.name ? (
           <span className="inline-flex items-center gap-1">
