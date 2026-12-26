@@ -36,7 +36,7 @@ interface Coordinates {
   lng: number;
 }
 
-interface Address {
+export interface Address {
   coordinates?: Coordinates;
   label?: string;
   city?: string;
@@ -46,6 +46,22 @@ interface Address {
   floor?: string;
   apartment?: string;
   notes?: string;
+}
+
+/** the delivery zone a point falls in */
+export interface LocationArea {
+  code: string;
+  name: string;
+  nameAr: string;
+}
+
+/** the point the client sent with the order, and the district the server finds it in */
+export interface OrderLocation {
+  lat: number;
+  lng: number;
+  mapUrl: string;
+  /** null when the point is outside every delivery zone */
+  area: LocationArea | null;
 }
 
 interface Pickup {
@@ -151,6 +167,10 @@ export interface Order {
   packageId?: Package;
   pickup: Pickup;
   delivery: Delivery;
+  /** where the client really is (pickup.address.area is only what's written). null on old orders without a point */
+  pickupLocation?: OrderLocation | null;
+  /** the same for the delivery address. Only on GET /api/admin/orders/:id */
+  deliveryLocation?: OrderLocation | null;
   bagCount: number;
   firstPickupCompleted: boolean;
   status: OrderStatus;

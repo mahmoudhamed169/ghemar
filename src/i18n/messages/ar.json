@@ -28,6 +28,11 @@
     "missingEn": "ناقص الاسم الإنجليزي",
     "missingAr": "ناقص الاسم العربي"
   },
+  "orderLocation": {
+    "outsideZones": "خارج مناطق التوصيل",
+    "written": "مكتوب: {district}",
+    "openMap": "افتح في خرائط جوجل"
+  },
   "Analytics": {
     "common": {
       "city": "المدينة",
@@ -646,7 +651,7 @@
       "phone": "رقم الهاتف",
       "date": "التاريخ",
       "time": "الوقت",
-      "district": "الحي",
+      "written_district": "الحي المكتوب",
       "address": "العنوان",
       "notes": "ملاحظات",
       "bag_count": "عدد الأكياس",

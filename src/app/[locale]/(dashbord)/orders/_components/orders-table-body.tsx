@@ -34,6 +34,7 @@ import OrderSortAction from "./order-sort-action";
 import DriverVisibilityBadge from "./driver-visibility-badge";
 import ClientName from "@/shared/components/client-name";
 import OrderClientNote from "./order-client-note";
+import OrderDistrict from "./order-district";
 import {
   DeliverySlotText,
   DeliveryStateBadge,
@@ -116,7 +117,8 @@ export default async function OrdersTableBody({ orders: pageOrders, offset, grou
         const day = groupByDay ? dayOf(order) : null;
         const startsDay = day !== null && (index === 0 || dayOf(orders[index - 1]) !== day);
         const label = startsDay && groupByDay ? dayLabel(day!, windowOf(order, groupByDay)?.start) : null;
-        const district = order.pickup?.address?.area || order.delivery?.address?.area;
+        // what's written in the address: only for old orders without a point
+        const writtenDistrict = order.pickup?.address?.area || order.delivery?.address?.area;
         // only what the delivery widgets need crosses to the client
         const deliveryOrder = {
           _id: order._id,
@@ -250,12 +252,21 @@ export default async function OrdersTableBody({ orders: pageOrders, offset, grou
                   <span className="text-gray-300">{t("no_value")}</span>
                 )}
               </span>
-              <span
-                className="max-w-40 truncate text-xs text-gray-400"
-                title={district || undefined}
-              >
-                {district || t("no_value")}
-              </span>
+              {order.pickupLocation ? (
+                <OrderDistrict
+                  location={order.pickupLocation}
+                  written={order.pickup?.address?.area}
+                  className="max-w-48"
+                  primaryClassName="text-base"
+                />
+              ) : (
+                <span
+                  className="max-w-40 truncate text-xs text-gray-400"
+                  title={writtenDistrict || undefined}
+                >
+                  {writtenDistrict || t("no_value")}
+                </span>
+              )}
             </div>
           </TableCell>
 
