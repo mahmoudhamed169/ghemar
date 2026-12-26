@@ -28,11 +28,12 @@ export default function ScheduleCard({ order, kind }: { order: ScheduleOrder; ki
     kind === "pickup"
       ? order.pickup?.address?.area
       : order.delivery?.address?.area || order.pickup?.address?.area;
-  // the schedule only has the pickup's point: a delivery to another address keeps its written district
+  // a delivery without its own point goes back to the pickup's, unless another district is written on it
   const location =
-    kind === "delivery" && deliversElsewhere(order.pickup?.address, order.delivery?.address)
-      ? null
-      : order.pickupLocation;
+    kind === "pickup"
+      ? order.pickupLocation
+      : (order.deliveryLocation ??
+        (deliversElsewhere(order.pickup?.address, order.delivery?.address) ? null : order.pickupLocation));
 
   return (
     <div

@@ -9,6 +9,7 @@ export type ScheduleOrder = Pick<Order, "_id" | "orderNumber" | "status" | "clie
       | "branchId"
       | "delivery"
       | "pickupLocation"
+      | "deliveryLocation"
       | "estimatedPickupTime"
       | "actualPickupTime"
       | "chosenDeliverySlot"

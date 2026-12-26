@@ -15,21 +15,22 @@ export default function OrderDistrict({
 }) {
   const t = useTranslations("orderLocation");
   const locale = useLocale();
-  const name = districtName(location.area, locale);
-  const text = name ?? t("outsideZones");
+  const name = districtName(location, locale);
+  const outside = !location.area;
+  const text = name ?? t(outside ? "outsideZones" : "unknownDistrict");
 
   return (
     <a
       href={location.mapUrl}
       target="_blank"
       rel="noopener noreferrer"
-      title={`${text} — ${t("openMap")}`}
+      title={[text, name && outside && t("outsideZones"), t("openMap")].filter(Boolean).join(" — ")}
       className={cn(
         "max-w-full font-bold hover:underline",
-        name && "truncate text-[#000709] hover:text-[#0C6175]",
+        outside ? "text-amber-700" : "text-[#000709] hover:text-[#0C6175]",
         className,
-        // longer than a district's name: it wraps instead of widening the table
-        !name && "text-sm whitespace-normal text-amber-700",
+        // the texts are longer than a district's name: they wrap instead of widening the table
+        name ? "truncate" : "text-sm whitespace-normal",
       )}
     >
       {text}

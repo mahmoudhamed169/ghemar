@@ -4,13 +4,28 @@ import assert from "node:assert/strict";
 import { deliversElsewhere, districtName, otherWrittenDistrict } from "./order-location.ts";
 
 const area = { code: "KING_FAHD", name: "King Fahd", nameAr: "الملك فهد" };
+const zone = { code: "NORTH", name: "North Riyadh", nameAr: "شمال الرياض" };
 
 test("district name follows the page's language, then whichever exists", () => {
-  assert.equal(districtName(area, "ar"), "الملك فهد");
-  assert.equal(districtName(area, "en"), "King Fahd");
-  assert.equal(districtName({ ...area, nameAr: "" }, "ar"), "King Fahd");
-  assert.equal(districtName({ ...area, name: "" }, "en"), "الملك فهد");
+  const district = { name: "Dhahrat Laban", nameAr: "ظهرة لبن" };
+  assert.equal(districtName({ district, area: zone }, "ar"), "ظهرة لبن");
+  assert.equal(districtName({ district, area: zone }, "en"), "Dhahrat Laban");
+  assert.equal(districtName({ district: { ...district, nameAr: "" }, area: zone }, "ar"), "Dhahrat Laban");
+  assert.equal(districtName({ district, area: null }, "ar"), "ظهرة لبن");
   assert.equal(districtName(null, "ar"), null);
+});
+
+test("a delivery zone is not shown as a district", () => {
+  assert.equal(districtName({ district: null, area: zone }, "ar"), null);
+  // a server that doesn't send districts yet
+  assert.equal(districtName({ area: zone }, "ar"), "شمال الرياض");
+});
+
+test("the written district is compared with the real one, not with the zone", () => {
+  const location = { district: { name: "Al Olaya", nameAr: "العليا" }, area: zone };
+  assert.equal(otherWrittenDistrict("المهدية", location), "المهدية");
+  assert.equal(otherWrittenDistrict("شمال الرياض", location), "شمال الرياض");
+  for (const written of ["العليا", "حي العليا", "al olaya"]) assert.equal(otherWrittenDistrict(written, location), null, written);
 });
 
 test("the written district is hidden when it's the point's district", () => {

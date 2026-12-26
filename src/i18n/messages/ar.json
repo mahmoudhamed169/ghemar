@@ -30,6 +30,7 @@
   },
   "orderLocation": {
     "outsideZones": "خارج مناطق التوصيل",
+    "unknownDistrict": "حي غير معروف",
     "openMap": "افتح في خرائط جوجل"
   },
   "Analytics": {
